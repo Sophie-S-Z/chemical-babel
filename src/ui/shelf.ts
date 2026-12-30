@@ -16,8 +16,29 @@ export interface Shelf {
   showError(): void;
 }
 
+// RDKit draws a black skeleton on one white rectangle, which fights a dark page. The drawing goes into
+// an <img>, so it cannot read the page's variables: give the SVG its own, and let it answer the scheme
+// itself. Element colours (red O, blue N) are untouched, because they carry meaning.
+const THEME_SVG = "<style>:root{--k:#1b1b22}@media(prefers-color-scheme:dark){:root{--k:#e8e8f2}}</style>";
+const themed = (svg: string): string =>
+  svg.replace('fill:#FFFFFF', 'fill:none')          // the one background rectangle
+     .replaceAll('#000000', 'var(--k)')             // the carbon skeleton and its labels
+     .replace('<!-- END OF HEADER -->', '<!-- END OF HEADER -->' + THEME_SVG);
+
 export function createShelf(strip: HTMLOListElement): Shelf {
   const address = h('code', { 'data-testid': 'address' });
+  // Only the characters that changed animate, so a shared link opens calmly and a draw reads as a roll.
+  const setAddress = (next: string): void => {
+    const prev = address.textContent ?? '';
+    address.replaceChildren(...[...next].map((ch, i) => {
+      const glyph = h('span', { class: 'glyph' }, ch);
+      if (prev !== '' && prev[i] !== ch) {
+        glyph.classList.add('roll');
+        glyph.style.animationDelay = i * 14 + 'ms';
+      }
+      return glyph;
+    }));
+  };
   const copyLink = h('button', { type: 'button', 'data-testid': 'copy-link' }, COPY.label.copyLink);
   const smilesCode = h('code', { 'data-testid': 'smiles' });
   const smilesLine = h('p', { class: 'smiles' }, h('span', { class: 'label' }, 'SMILES'), smilesCode);
@@ -65,7 +86,7 @@ export function createShelf(strip: HTMLOListElement): Shelf {
     root: h('div', {}, slot, summary), card, errorRandom, copyLink,
     showText(a, smiles, heavyAtoms) {
       fill(card);
-      address.textContent = a;
+      setAddress(a);
       smilesCode.textContent = smiles;
       smilesLine.hidden = smiles === '';
       summary.textContent = `Shelf ${a}. SMILES: ${smiles === '' ? 'none' : smiles}. Heavy atoms: ${heavyAtoms}.`;
@@ -86,7 +107,7 @@ export function createShelf(strip: HTMLOListElement): Shelf {
         body.replaceChildren(...(waiting ? [h('div', { class: 'figure' }, h('p', { class: 'plate waiting' }, COPY.drawingWaits))] : []), note);
         return;
       }
-      blobUrl = URL.createObjectURL(new Blob([desc.svg], { type: 'image/svg+xml' }));
+      blobUrl = URL.createObjectURL(new Blob([themed(desc.svg)], { type: 'image/svg+xml' }));
       drawing.src = blobUrl;
       drawing.alt = '2D drawing of ' + desc.canonical;
       const link = h('a', {

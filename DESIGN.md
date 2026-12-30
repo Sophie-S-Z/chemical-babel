@@ -2,25 +2,48 @@
 
 The design rules of Chemical Babel. The PRD (section 5 and Start here, section 4) fixes the structure, the copy, and these rules: system font stack, one accent colour, sentence case, one primary action, a 720 px column, and no animation. This file records the choices inside those rules.
 
+## What the owner asked for
+
+The owner asked for a premium, modern, futuristic interface, which overrides three rules of the written spec. Each override is deliberate and recorded in `DECISIONS.md`:
+
+- PRD section 9 says "The app has no animation." The app now has a motion system. It stops completely under `prefers-reduced-motion: reduce`, which is checked.
+- FR-5 says the drawing sits "on a white panel". The drawing now answers the colour scheme.
+- The favicon and two `theme-color` elements differ from the frozen T-1 blocks.
+
+Everything else holds: the system font stack, one accent colour, sentence case, one primary action, the 720 px column, same-origin assets only, and the performance budget.
+
 ## Scene
 
 A student, a teacher, or a chemistry hobbyist opens a shared link on a phone or on a classroom projector, in daylight, and explores for a few minutes. Light is the default. Dark follows the system setting.
 
+## Concept: deep field
+
+The app looks into a library of 10^30 molecules, so it reads as a precision instrument floating over a living field. One accent carries the whole interface. Every other colour comes from the chemistry, because an atom's tile takes the hue that atom has in the drawing.
+
 ## Colour
 
-The interface is iron-gall ink on cool paper. The ink is the one accent colour: the primary button, links, the address, focus rings, and the solved goal. All other colour comes from the chemistry.
+Every colour is `oklch`, so lightness is perceptual and the two themes stay in step. The tokens are in `:root` and redefined under `prefers-color-scheme: dark`.
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| `--paper` | `oklch(0.972 0.005 285)` | `oklch(0.19 0.012 285)` | Page |
-| `--leaf` | `oklch(0.993 0.003 285)` | `oklch(0.23 0.014 285)` | Shelf card, goal bar, picker, fields |
-| `--text` | `oklch(0.24 0.02 285)` | `oklch(0.93 0.01 285)` | Body text |
-| `--graphite` | `oklch(0.47 0.02 285)` | `oklch(0.75 0.02 285)` | Labels, hints, row headers |
-| `--rule`, `--rule-strong` | `0.87` and `0.62` lightness | `0.34` and `0.56` lightness | Dividers; control borders (3:1 or more) |
-| `--ink` | `oklch(0.33 0.09 285)` | `oklch(0.8 0.08 285)` | The accent |
-| `--error` | `oklch(0.5 0.18 27)` | `oklch(0.77 0.13 27)` | Search and address messages |
+| Token | Use |
+| --- | --- |
+| `--bg`, `--bg-2` | The page, and the tint the field sits on |
+| `--panel`, `--panel-solid`, `--edge`, `--sunk` | Glass surfaces, their lit top edge, and input wells |
+| `--text`, `--muted` | Body text and secondary text |
+| `--line`, `--line-strong` | Dividers, and control borders at 3:1 or more |
+| `--accent`, `--accent-soft`, `--on-accent` | The one accent: primary button, links, the address, focus, the solved goal |
+| `--field-1`, `--field-2`, `--field-3` | The three lights of the background field |
 
-The drawing plate is white in both themes, because the RDKit drawing has a white background.
+### The field
+
+Three soft radial lights drift behind the page on `body::before`, over a fine grain on `body::after`. Both are decoration on pseudo-elements, so they add no element and no tab stop. The grain is an inline `feTurbulence` data URI, which keeps the page same-origin.
+
+### Glass
+
+The shelf card, the goal bar and the picker share one surface: a translucent panel with `backdrop-filter`, a hairline border and a lit top edge, behind `@supports` so a browser without it still gets a solid panel. Two elevations only: panel and modal.
+
+### The drawing
+
+RDKit paints a black skeleton on one white rectangle, which fights a dark page. The drawing goes into an `<img>`, so it cannot read the page's variables. `src/ui/shelf.ts` gives the SVG its own variable and a `prefers-color-scheme` rule, drops the white rectangle, and lets the drawing answer the scheme itself. Element colours, red oxygen and blue nitrogen, are untouched, because they carry meaning. Light mode keeps the near-white plate that chemists expect; dark mode draws the skeleton in light ink on the dark surface.
 
 ## Token tiles
 
@@ -55,9 +78,16 @@ The token strip is the one memorable element. Each token is a tile, like a type 
 
 The PRD says the goal bar is "shown only when a challenge is active" and that `shelf-error` "replaces the shelf card". Both are literal: each leaves the DOM when it does not apply, rather than being hidden. `shelf-summary`, the live region, stays, so a screen reader keeps announcing into the same region.
 
-## Interaction
+## Motion
 
-- No motion. State changes are instant. The engine progress bar is a static track.
+One system: two durations (`--dur-1` 130 ms, `--dur-2` 220 ms) and one curve (`--ease`). Only `transform` and `opacity` animate, so nothing reflows.
+
+- **The signature movement.** A new address resolves one glyph at a time, staggered 14 ms, like a departure board. Only the characters that changed move, so a shared link opens calmly and a draw reads as a roll. This is the one memorable moment; everything else is quiet.
+- The field drifts over 74 seconds. The drawing settles in. The picker lifts. Controls answer hover and press.
+- The whole system is inside `@media (prefers-reduced-motion: no-preference)`. Under `reduce` the page runs no animation at all, which is checked: `document.getAnimations()` is empty and two frames a second apart are identical.
+- The engine progress element stays a static track, because an indeterminate bar animates even under `reduce`.
+
+## Interaction
 - Every control is 44 px or taller. Links get the same hit area from vertical padding.
 - Focus ring: 3 px of ink, 2 px offset.
 - After Find or Go, focus moves to the shelf card, so the result is in view and keyboard users follow it.

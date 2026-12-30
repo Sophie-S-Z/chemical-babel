@@ -115,6 +115,22 @@ An independent review read the whole source against the PRD. It reported the fro
 2. An empty Find focused the field and sent nothing. FR-10 names no empty-input case, and `searchSmiles` answers `invalid` for empty text, so the app now shows copy `search-invalid`. The field's placeholder is italic, which was the real cause of the confusion that first prompted the special case.
 3. With the engine Ready and `describe` returning `null`, the shelf showed the plate text "The drawing and the properties need the chemistry engine." while the status line was empty, so the two contradicted each other. The plate now appears only while the engine is not Ready. With the engine Ready the shelf shows the address, the tokens and the SMILES, as the FR-17 table asks. Checked by making `get_mol` return `null` for one molecule.
 
+## The visual design (owner request)
+
+The owner asked for a premium, modern, futuristic interface and named motion, glass and texture. The result is `DESIGN.md`'s "deep field": a drifting three-light field with a fine grain, glass panels, element-coloured token tiles, and one signature movement, the address resolving glyph by glyph.
+
+Three rules of the written spec are overridden, on the owner's instruction:
+
+1. PRD section 9, "The app has no animation." The app now has a motion system of two durations and one curve, on `transform` and `opacity` only. It is wholly inside `@media (prefers-reduced-motion: no-preference)`. Checked: under `reduce`, `document.getAnimations()` is empty and two frames a second apart are byte-identical; by default the field drifts and the drawing settles.
+2. FR-5, the drawing "on a white panel". The drawing now answers the colour scheme, because a white rectangle in a dark page is a defect, not a feature. Light mode keeps the near-white plate that chemists expect. Element colours are untouched.
+3. The favicon and the two `theme-color` elements differ from the frozen T-1 blocks, as recorded below.
+
+What did not change: the system font stack, one accent colour, sentence case, one primary action, the 720 px column, same-origin assets only (the grain is an inline data URI, so the app still fetches nothing from a third party), and every copy string.
+
+Measured after the redesign: axe-core finds 0 violations across the same 14 states, Lighthouse mobile gives 100 Performance, 100 Accessibility and 100 Best Practices on two runs, the 77 Playwright tests pass, and no viewport from 320 px to 1280 px scrolls sideways.
+
+Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
+
 ## Open items for the owner
 
 - Create the GitHub repository and turn on Pages (Settings, Pages, Source: GitHub Actions). Nothing else is needed; the workflow has no secret to fill in.
