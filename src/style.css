@@ -16,7 +16,7 @@
   /* Ink */
   --text: oklch(0.22 0.03 278);
   --muted: oklch(0.452 0.025 278);
-  --line: oklch(0.865 0.018 278);
+  --line: oklch(0.80 0.022 278);
   --line-strong: oklch(0.595 0.03 278);
 
   /* The one accent */
@@ -147,12 +147,12 @@ h2 { margin: 0; font-size: 1.1875rem; line-height: 1.3; font-weight: 650; letter
 h3 { margin: 0; font-size: 1rem; font-weight: 650; }
 .label {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 620;
   letter-spacing: 0.01em;
   color: var(--muted);
 }
-.hint { font-size: 0.875rem; color: var(--muted); }
+.hint { font-size: 0.8125rem; color: var(--muted); }
 
 #app { position: relative; max-width: 720px; margin: 0 auto; padding: clamp(28px, 6vw, 56px) 16px 96px; }
 main > * { margin-block: 0 1.25rem; }
@@ -327,7 +327,7 @@ fieldset:disabled .radio { cursor: default; }
   font-size: clamp(1.0625rem, 0.82rem + 1.1vw, 1.3125rem);
   font-weight: 620;
   letter-spacing: 0.055em;
-  color: var(--accent);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 /* The signature movement: a new address resolves one glyph at a time, like a departure board. */
@@ -336,7 +336,7 @@ fieldset:disabled .radio { cursor: default; }
   .shelf-head .glyph.roll { animation: resolve var(--dur-2) var(--ease) both; }
 }
 @keyframes resolve {
-  from { opacity: 0; transform: translateY(-0.38em); }
+  from { opacity: 0.3; transform: translateY(-0.3em); }
   to { opacity: 1; transform: none; }
 }
 .strip-head { display: flex; flex-wrap: wrap; gap: 0 0.75rem; align-items: baseline; margin-bottom: 0.5rem; }
@@ -347,7 +347,7 @@ fieldset:disabled .radio { cursor: default; }
    outlined, a ring tile is round, and a skipped token is dashed. */
 .tile {
   min-width: 0;
-  padding: 3px 1px;
+  padding: 4px 3px;
   line-height: 1.2;
   border-radius: 8px;
   border-color: var(--line-strong);
@@ -361,12 +361,12 @@ fieldset:disabled .radio { cursor: default; }
 .tile[data-kind="atom"] {
   --h: 285;
   --c: 1;
-  background: oklch(var(--tile-bg) calc(0.04 * var(--c)) var(--h));
-  color: oklch(var(--tile-fg) calc(0.13 * var(--c)) var(--h));
-  border-color: oklch(var(--tile-line) calc(0.1 * var(--c)) var(--h));
+  background: oklch(var(--tile-bg) calc(0.075 * var(--c)) var(--h));
+  color: oklch(var(--tile-fg) calc(0.19 * var(--c)) var(--h));
+  border-color: oklch(var(--tile-line) calc(0.14 * var(--c)) var(--h));
   font-size: 0.9375rem;
 }
-.tile[data-el="C"], .tile[data-el="B"] { --c: 0.1; }
+.tile[data-el="C"], .tile[data-el="B"] { --c: 0; }   /* carbon and boron are neutral in the drawing too */
 .tile[data-el="N"] { --h: 264; }
 .tile[data-el="O"] { --h: 29; }
 .tile[data-el="S"] { --h: 105; }
@@ -375,16 +375,26 @@ fieldset:disabled .radio { cursor: default; }
 .tile[data-el="Cl"] { --h: 142; }
 .tile[data-el="Br"] { --h: 55; --c: 0.45; }
 .tile[data-el="I"] { --h: 305; }
-.tile[data-kind="branch"], .tile[data-kind="ring"] { color: var(--text); }
+.tile[data-kind="branch"], .tile[data-kind="ring"] { color: var(--muted); font-size: 0.75rem; }
 .tile[data-kind="ring"] { border-radius: 999px; }
-.tile .kind { display: block; font-size: 0.68rem; font-weight: 400; color: var(--muted); }
-@media (max-width: 399px) { .tile .kind { font-size: 0.62rem; } }
-.tile[data-kind="nop"] { color: var(--muted); background: transparent; border-style: dashed; font-weight: 400; }
+ /* The token's name leads its index. It must never break mid-word: "=Branch" is part of the tile's
+    accessible name "[=Branch1]", so the visible text has to stay readable as that word. */
+.tile .kind {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+@media (max-width: 399px) { .tile .kind { font-size: 0.7rem; } }
+.tile[data-kind="nop"] { color: var(--muted); background: transparent; border-color: var(--line); border-style: dashed; font-weight: 400; }
 .tile:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
 
-.tokens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.tokens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 @media (min-width: 600px) { .tokens { grid-template-columns: repeat(10, 1fr); } }
-.tokens .tile { width: 100%; }
+.tokens .tile { width: 100%; min-height: 54px; }
 
 /* ---------- The drawing and the properties ---------- */
 .figure { display: grid; gap: 1.4rem; align-items: start; }
@@ -398,6 +408,7 @@ fieldset:disabled .radio { cursor: default; }
   border-radius: var(--radius);
   /* The drawing answers the colour scheme itself (src/ui/shelf.ts), so the plate is a lit surface,
      not a white rectangle sitting in a dark page. */
+  padding: 10px;
   background:
     radial-gradient(120% 100% at 50% 0%, var(--edge), transparent 60%),
     var(--sunk);
@@ -423,7 +434,7 @@ fieldset:disabled .radio { cursor: default; }
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; table-layout: fixed; }
 th, td { padding: 0.45rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 /* A fixed split keeps the label column from eating the values, which are the point of the table. */
-th { width: 42%; font-weight: 450; color: var(--muted); padding-right: 0.75rem; }
+th { width: 46%; font-weight: 450; color: var(--muted); padding-right: 0.75rem; }
 td { font-weight: 620; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 tr:last-child > * { border-bottom: 0; }
 
@@ -442,8 +453,14 @@ tr:last-child > * { border-bottom: 0; }
   .card .plate { order: 1; align-self: center; }
 }
 
+/* A failure reads as a failure: the error card takes the error colour on its whole border, and the
+   engine's failed line, which carries a button, is full-strength text rather than a quiet hint. */
+[data-testid="shelf-error"] { border-color: var(--error); }
+[data-testid="shelf-error"] p { max-width: 58ch; }
+.status:has(button) { color: var(--text); }
+
 /* ---------- Panels ---------- */
-details { border-top: 1px solid var(--line); }
+details { border-top: 1px solid var(--line); padding-inline: clamp(14px, 3.5vw, 24px); }
 summary { cursor: pointer; padding-block: 0.85rem; color: var(--text); }
 summary::marker { color: var(--muted); }
 summary h2 { display: inline; margin-left: 0.3rem; }
@@ -458,7 +475,7 @@ details > p { max-width: 65ch; margin-bottom: 0.9rem; color: var(--muted); }
   border-top: 1px solid var(--line);
 }
 .challenges li > :not(button) { grid-column: 1; }
-.challenges button { grid-column: 2; grid-row: 1 / span 3; }
+.challenges button { grid-column: 2; grid-row: 1 / span 3; border-color: var(--line); }
 .challenges p { font-size: 0.9375rem; }
 
 /* ---------- The token picker ----------

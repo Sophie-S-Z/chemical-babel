@@ -131,6 +131,23 @@ Measured after the redesign: axe-core finds 0 violations across the same 14 stat
 
 Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
 
+### The design critique
+
+A designer reviewed the redesign with fresh eyes, from screenshots at three widths in both schemes. Nine findings were applied:
+
+- The element hues were too faint to connect a tile to its atom in the drawing, and carbon's faint tint read as disabled. The chroma is up and carbon is honestly neutral.
+- A skipped token was the loudest thing in the strip: most addresses end in them, and fifteen dashed boxes outweighed the five tokens that make the molecule. Its dash is now a hairline.
+- Two property labels wrapped, which left bumps in an otherwise even table. The label column is 46 % and every row is one line.
+- The strip is the hero, so its tiles are taller. Its label outranked its own hint by size; both are 0.8125 rem now and the label is the bolder one.
+- The hairline was 1.4:1 against the page in light mode, so the card edge and the table rules were invisible. It is darker.
+- A failure read like help text. The error card takes the error colour on its whole border, and the engine's failed line is full-strength text. No side stripe: a coloured edge on one side is a pattern worth avoiding.
+- Branch and ring tiles were cramped and read index-first. They have room, and the token's name leads.
+- The two panels sat at the page gutter while the card's content sat inside it. They now share the card's spine.
+- The accent carried both "act here" and "this is data". The address is in the text colour, so the accent is left to the primary button, focus and the solved bar.
+- The signature movement left empty slots for about 150 ms, because only changed glyphs animate and they started from nothing. They now start faintly visible, so the address reads as a flip rather than a gap.
+
+One finding was checked and rejected: the grain layer was reported as rendering nothing in either scheme. Comparing a flat patch of the page with the layer switched off shows that it does change pixels in both, so it stays.
+
 ### The redesign in Firefox and WebKit
 
 The redesign leans on four things that a second engine could drop in silence, so each was checked in Firefox, WebKit and Chromium, in both colour schemes:

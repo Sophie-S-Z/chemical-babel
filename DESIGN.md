@@ -30,7 +30,9 @@ Every colour is `oklch`, so lightness is perceptual and the two themes stay in s
 | `--panel`, `--panel-solid`, `--edge`, `--sunk` | Glass surfaces, their lit top edge, and input wells |
 | `--text`, `--muted` | Body text and secondary text |
 | `--line`, `--line-strong` | Dividers, and control borders at 3:1 or more |
-| `--accent`, `--accent-soft`, `--on-accent` | The one accent: primary button, links, the address, focus, the solved goal |
+| `--accent`, `--accent-soft`, `--on-accent` | The one accent: the primary button, links, focus, the solved goal |
+
+The accent means "act here", so it stays off the data. The address is set in the text colour: its monospace, its size, its tracking and its tabular figures already separate it, and inside the shelf card the only colour is the chemistry.
 | `--field-1`, `--field-2`, `--field-3` | The three lights of the background field |
 
 ### The field
@@ -51,6 +53,9 @@ The token strip is the one memorable element. Each token is a tile, like a type 
 
 - An atom tile has the hue of its atom in the RDKit drawing: N 264, O 29, S 105, P 55, F 195, Cl 142, Br 55 (low chroma), I 305. C and B are neutral, as in the drawing. Thus a token and its atom match.
 - Shape tells the kind, so colour is never the only signal: an atom tile is filled, a branch tile is outlined, a ring tile is round, and a `nop` tile is dashed.
+- The hue has to be strong enough to connect a tile to its atom in the drawing, so the tint is read at a glance rather than guessed at. Carbon and boron are neutral, because they are neutral in the drawing too.
+- Most addresses end in skipped tokens, so a `nop` tile is drawn as a rest, not a note: its dash is a hairline. A strip of fifteen empty slots must not outweigh the five tokens that make the molecule.
+- A branch or ring tile leads with the token's name and lets the index follow, and the name never breaks mid-word, because the visible text has to stay readable as part of the tile's accessible name.
 - A tile shows the token without brackets ("=O"). A branch or ring tile shows its bond and kind above its index count ("=Branch" over "1"). The accessible name of each tile is the exact token ("[=Branch1]"), and the visible text is part of it (WCAG 2.5.3).
 - The picker uses the same tiles. A ring marks the current token (`aria-current="true"`). Each group label sits beside its tiles, so the picker fits a phone screen. The arrow keys, Home, and End move between tiles.
 - The strip has the visible label "Tokens" and the hint "Press a token to change it."
@@ -71,7 +76,8 @@ The token strip is the one memorable element. Each token is a tile, like a type 
 - Below 600 px the drawing comes first in the card, so the result of Random is on the first screen of a phone. Random and the mode switch share a row, and Copy link sits beside the address.
 - The goal bar is sticky at the top of the screen during a challenge. Its measured height is the scroll padding of the page, so it never covers a focused element. The picker head has the same protection.
 - 10 tiles in each row at 600 px and wider, 5 below.
-- Radii: 8 px for controls, the goal bar, and the plate; 12 px for the card and the picker; 6 px for tiles; round for ring tiles.
+- Radii: 10 px for controls, the goal bar and the plate; 18 px for the card and the picker; 8 px for tiles; round for ring tiles.
+- The Challenges and About panels take the card's horizontal padding, so the card and both panels share one content spine. Their rules still run the full width.
 - One card: the shelf. The goal bar is a bordered notice. The Challenges and About panels are plain disclosure sections with `h2` headings.
 
 ## What is in the DOM
