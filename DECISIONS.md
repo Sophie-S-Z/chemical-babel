@@ -74,6 +74,14 @@ The 77 Playwright tests run in Chromium, as Start here section 2 requires. The o
 - An invalid address from the URL appears in the address field, so the visitor can correct it. A later render of the same fragment keeps what they have typed.
 - `shelf-error` and the goal bar leave the DOM when they do not apply, which is what "replaces the shelf card" and "shown only when a challenge is active" say.
 
+## Frozen-code fidelity
+
+The source was rewritten after the first copy was lost, so the frozen modules were compared with the reference code line by line, not only by their test vectors. Each app module and each PRD code block was put through esbuild, which removes the TypeScript annotations exactly and prints both sides the same way, and then compared.
+
+Every reference line of `core/babel-core.ts` (Start here section 3) and of `space.ts`, `search.ts`, `druglike.ts`, `chem.ts`, `state.ts`, `challenges.ts` and `guard.ts` (PRD section 8) is present, with no logic change.
+
+`selfies.ts` differs on three lines, and the difference is a type narrowing only: `INFO` holds a union, so the atom branch binds `const a = t as AtomInfo` and then reads `a.order`, `a.cap` and `a.el` where the reference reads `t.order`, `t.cap` and `t.el`. `a` is `t`. Nothing an address depends on changed, which the 47 read vectors, the 2,000 decoder rows and the 35 search vectors confirm from the other direction.
+
 ## Lint
 
 The project has no separate linter. `npm run build` runs `tsc --noEmit` first, and `tsconfig.json` turns on `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch` and `noImplicitOverride`. That catches dead code and unused values on each build and in CI, and it adds no dependency to keep up to date.
