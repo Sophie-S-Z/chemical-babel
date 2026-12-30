@@ -34,8 +34,13 @@ jobs:
           if [ "$repo" = "$owner.github.io" ]; then path=/; else path="/$repo/"; fi
           echo "path=$path" >> "$GITHUB_OUTPUT"
 
+      # enablement turns Pages on by itself, so the owner has no settings step to do.
+      # It still needs a plan that allows Pages for this repository's visibility:
+      # a free account publishes only from a public repository.
       - id: pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       # Every asset path in the app follows import.meta.env.BASE_URL, which Vite fills from base.
       - run: npm run build
