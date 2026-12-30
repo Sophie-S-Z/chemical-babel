@@ -63,7 +63,9 @@ The output is in `dist/`. The initial HTML, CSS, and JavaScript are about 13 kB 
 
 The app is a static site, so any static host serves it. Every asset path comes from `import.meta.env.BASE_URL`, so the app also works in a subfolder.
 
-**GitHub Pages (free, no API key).** `.github/workflows/pages.yml` builds the app and publishes it on each push to `main`. It needs no token: GitHub Actions signs the deploy itself. Turn it on one time in the repository under Settings, Pages, Source: GitHub Actions. The workflow sets `BASE_PATH` to `/<repository>/`, which a project site needs.
+**GitHub Pages (free, no API key).** `.github/workflows/pages.yml` builds the app and publishes it on each push to `main`. It needs no token: GitHub Actions signs the deploy itself. Turn it on one time in the repository under Settings, Pages, Source: GitHub Actions. The workflow sets `BASE_PATH` to `/<repository>/`, which a project site needs, and rewrites `og:image` to the absolute deploy URL.
+
+On a free GitHub account, Pages publishes only from a public repository. The app holds no secret: every byte of it is sent to each visitor anyway. For a private repository, Pages needs a paid plan, or use another host.
 
 **Cloudflare Pages (free, needs an account).** `npm run deploy:preview` and `npm run deploy` use Wrangler. They need `npx wrangler login` and a Cloudflare account.
 

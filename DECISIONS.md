@@ -16,6 +16,7 @@ Each entry gives the decision or check and its result. Dates are 2026-12-30 unle
 The owner asked for a host that costs nothing and needs no API key. The choice is **GitHub Pages through GitHub Actions**.
 
 - `.github/workflows/pages.yml` builds and publishes on each push to `main`. It needs no secret and no token: Actions signs the deploy with its own OpenID Connect identity. The owner turns it on one time under Settings, Pages, Source: GitHub Actions.
+- On a free GitHub account, Pages publishes only from a public repository. That costs nothing here: the app is a static page with no secret, and each visitor receives all of it anyway. A private repository would need a paid plan.
 - A project site lives at `/<repository>/`, so the workflow sets `BASE_PATH`. `vite.config.ts` reads it into `base`, and every asset path in the app comes from `import.meta.env.BASE_URL`: the RDKit folder in `src/worker.ts`, and the links in `index.html`, which Vite rewrites. The hexagon in `src/style.css` is an inline data URI, so it needs no path at all.
 - GitHub Pages sends no custom headers, so `public/_headers` does nothing there. The build plugin `csp-meta` puts the same policy in the page as a `<meta>` element, which is the policy on such a host. `public/_headers` stays for Cloudflare Pages.
 - Checked: `BASE_PATH=/chemical-babel/ npm run build`, served from a plain static server with no custom headers at that subpath. The engine started, the paracetamol shelf showed each property value, Random opened a new shelf, and the browser logged no error and no failed request.
