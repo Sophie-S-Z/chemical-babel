@@ -81,6 +81,7 @@ The project has no separate linter. `npm run build` runs `tsc --noEmit` first, a
   1. An init script cannot observe `document.documentElement`, which is still null at that moment. The FR-1 timing test now observes `document`.
   2. The challenge panel helper clicked the `<summary>` unconditionally, which closed a panel that was already open. It now opens the panel only when it is shut.
   3. The c1 goal-bar assertion used the capitalised goal text of the Challenges panel. The `goal-open` copy of c1 is its own line in section 5, with a lowercase "find".
+- A fourth fault appeared only on a later run: the c1 test pressed Random once and expected "Draws used: 1 of 10". About 9 % of uniform shelves hold a ring, so that draw can solve c1 at once and the bar then reads "Ring found in 1 draws." The test now accepts either line. The app was right both times.
 - `page.goto` to the URL the page already shows does not reload it, so the two share tests now open the copied link on a fresh page, which is what a receiver does.
 
 ## Open items for the owner

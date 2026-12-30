@@ -184,7 +184,8 @@ test.describe("FR-13 challenge c1", () => {
     await expect(page.getByTestId("address")).not.toHaveText(before, {
       timeout: ENGINE_TIMEOUT,
     });
-    await expect(goalBar(page)).toContainText("Draws used: 1 of 10");
+    // About 9 % of uniform shelves hold a ring, so draw 1 may already solve c1. Both are correct.
+    await expect(goalBar(page)).toContainText(/Draws used: 1 of 10|Ring found in 1 draws\./);
     expect(await hashOf(page)).toMatch(/^#a=[0-9a-z]{20}$/);
 
     // The app does not write the c1 mode to localStorage.
