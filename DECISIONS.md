@@ -33,7 +33,7 @@ The owner asked for a host that costs nothing and needs no API key. The choice i
 | A-2 | The engine runs in a Web Worker. Details below. |
 | A-3 | Passed on 2026-11-23. `https://pubchem.ncbi.nlm.nih.gov/#query=RZVAJINKPMORJF-UHFFFAOYSA-N` opened in headless Chromium and the page listed acetaminophen and paracetamol. The fallback format `/compound/<InChIKey>` also works. The app keeps the `#query=` format. |
 | A-4 | Not done. It needs a Cloudflare preview URL, which is an owner task. It does not apply to GitHub Pages, which serves `.wasm` as `application/wasm` and compresses it. |
-| A-5 | Passed on 2026-11-29 in Firefox 155.0 and WebKit 26.6 (the engine of Safari). The paracetamol shelf showed each value of the property vectors, the drawing, and the PubChem link. No console error and no policy violation. Firefox logs one warning from the RDKit WebAssembly build ("'try' instruction is deprecated"). A check on a real Safari device is still useful. |
+| A-5 | Passed in Firefox 155.0 and WebKit 26.6 (the engine of Safari), on this build. Details below. A check on a real Safari device is still useful. |
 | A-6 | No check necessary. The app shows no `chi` field. |
 | A-7 | The RDKit licence came from `https://raw.githubusercontent.com/rdkit/rdkit/master/license.txt` (HTTP 200, 1,580 bytes, BSD 3-Clause). The selfies licence came from `selfies-2.2.0.dist-info/LICENSE` of the installed wheel (11,542 bytes, Apache 2.0). The owner must still confirm the licence duties of section 6. |
 | A-8, A-9 | Need USER-TEST 2 and USER-TEST 3. |
@@ -49,6 +49,16 @@ On the main thread, starting RDKit.js blocked the page for about 1.1 s on a thro
 - Each call goes through `safeCall` with the fallbacks of the FR-17 table. Each answer reports whether the engine stopped; the page then shows copy `engine-stopped` and makes no more calls. If the worker crashes, each open call gets its fallback and the state becomes Stopped.
 - Render sequence step 8: each `shelf` answer carries the render number, and the page discards an answer for an old render.
 - The goal test of c1 stays on the main thread. It reads only `graphFacts`.
+
+## A-5 and T-19: Firefox and WebKit
+
+The 77 Playwright tests run in Chromium, as Start here section 2 requires. The other two engines were checked separately, against the same build and the same Content-Security-Policy header.
+
+- The paracetamol shelf gives every value of the property vectors, byte for byte, in both engines and equal to each other: canonical SMILES, 151.2 g/mol, 1.35, 49.3, 2, 3, 1, 11, 1, Passes, and the PubChem link ending in RZVAJINKPMORJF-UHFFFAOYSA-N. The drawing decodes at 320 by 240.
+- The visual system works in both: `oklch()` with a variable lightness resolves to the same computed colours (each element keeps its own hue), `.radio:has(input:checked)` marks the selected mode, and the `.mark` hexagon, a CSS mask over an inline data URI, paints the same 248 pixels in each.
+- The DOM rules hold: no `goal-bar` without a challenge and one with it, reading "Solved with 5 tokens. Par: 5."; no `shelf-error` on a valid shelf and one on an invalid address. Random opens a new shelf, the picker opens with its 32 token tiles, and Escape closes it.
+- Console: WebKit reports nothing at all. Firefox reports one warning for each page that starts the engine, from the RDKit WebAssembly build: "The WebAssembly exception handling 'try' instruction is deprecated". Neither engine reports a Content-Security-Policy message, which also confirms A-1 on both.
+- The one visible difference is cosmetic: WebKit wraps the row header "Molecular weight" onto two lines where Firefox keeps it on one, so the page is 22 px taller.
 
 ## Design and user-experience decisions
 
