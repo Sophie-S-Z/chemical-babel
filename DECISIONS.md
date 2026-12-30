@@ -5,7 +5,8 @@ Each entry gives the decision or check and its result. Dates are 2026-12-30 unle
 ## Build set-up
 
 - The scaffold is written by hand. The result is the same as `npm create vite@latest -- --template vanilla-ts` without the template demo files, which the app would delete.
-- Tool versions, all pinned exactly: `typescript` 7.0.2, `vite` 8.3.8, `vitest` 5.1.1, `@playwright/test` 1.63.0, `wrangler` 4.166.0, `tsx`, and `@rdkit/rdkit` 2026.9.2.
+- Tool versions, all pinned exactly: `typescript` 7.0.2, `vite` 8.3.8, `vitest` 5.1.1, `@playwright/test` 1.63.0, `wrangler` 4.177.0, `tsx`, and `@rdkit/rdkit` 2026.9.2.
+- `wrangler` is 4.177.0, not the 4.166.0 that the PRD checked. 4.166.0 pulls in a `ws` version with a denial-of-service advisory (GHSA-37g9-w4hg-h9qr) through `miniflare`. 4.177.0 is the fix that npm names, is the same major version, and is a development dependency only, used for the optional Cloudflare deploy. `npm audit` then reports no vulnerability. Nothing that an address depends on changed.
 - `npm install vitest@5.1.1` fails on npm 10.9.9 with "Cannot read properties of null (reading 'edgesOut')", a bug in the peer-set resolver of npm. `npm install -D --save-exact --legacy-peer-deps vitest@5.1.1` installs the same version and works. Every other package installs normally.
 - `@playwright/test` is pinned to 1.63.0, which matches the Chromium build installed on the build machine. A different version needs `npx playwright install chromium`.
 - `dist/rdkit/2026.9.2/RDKit_minimal.wasm` has 7,394,153 bytes, as the PRD states.
@@ -59,6 +60,11 @@ On the main thread, starting RDKit.js blocked the page for about 1.1 s on a thro
 - An empty Find focuses the field and sends nothing, except that with the engine Failed or Stopped FR-10 still shows its message.
 - An invalid address from the URL appears in the address field, so the visitor can correct it. A later render of the same fragment keeps what they have typed.
 - `shelf-error` and the goal bar leave the DOM when they do not apply, which is what "replaces the shelf card" and "shown only when a challenge is active" say.
+
+## Checks on the repository itself
+
+- A fresh `git clone` of the repository, then `npm ci`, `npm run build` and `npm test`: all pass, with 152 of 152 unit tests. This is the path that CI takes, so the committed lock file and the ignore rules are complete.
+- `npm audit`: no vulnerability.
 
 ## Tests
 
