@@ -110,7 +110,9 @@ fieldset:disabled .radio { cursor: default; }
 .status progress::-webkit-progress-bar { background: var(--rule); border-radius: 3px; }
 .status progress::-moz-progress-bar { background: var(--rule); }
 
-/* The goal bar stays at the top of the screen while a challenge is active. */
+/* The goal bar stays at the top of the screen while a challenge is active.
+   Its slot stays in the page, so the bar always lands in the same place; an empty slot takes no space. */
+.goal-slot:empty { display: none; }
 .goal {
   position: sticky; top: 0; z-index: 1;
   display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.75rem; align-items: center;

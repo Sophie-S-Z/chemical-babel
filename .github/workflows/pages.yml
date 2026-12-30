@@ -25,14 +25,44 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # A project site lives at /<repository>/. Every asset path follows import.meta.env.BASE_URL.
+
+      # A project site lives at /<repository>/. A user or organization site lives at the root.
+      - id: base
+        run: |
+          repo='${{ github.event.repository.name }}'
+          owner='${{ github.repository_owner }}'
+          if [ "$repo" = "$owner.github.io" ]; then path=/; else path="/$repo/"; fi
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # Every asset path in the app follows import.meta.env.BASE_URL, which Vite fills from base.
       - run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
-      - uses: actions/configure-pages@v5
+          BASE_PATH: ${{ steps.base.outputs.path }}
+
+      # A social preview needs an absolute URL. T-20 did this by hand; the deploy knows the host.
+      - run: |
+          node -e '
+            const fs = require("node:fs");
+            const base = process.env.PAGE_URL;
+            if (!base) { console.log("no page url, og:image stays relative"); process.exit(0); }
+            const file = "dist/index.html";
+            const html = fs.readFileSync(file, "utf8");
+            const url = new URL("og-image.png", base.endsWith("/") ? base : base + "/").href;
+            const out = html.replace(/(<meta property="og:image" content=")[^"]*(")/, "$1" + url + "$2");
+            if (out === html) throw new Error("og:image meta not found in " + file);
+            fs.writeFileSync(file, out);
+            console.log("og:image", url);
+          '
+        env:
+          PAGE_URL: ${{ steps.pages.outputs.base_url }}
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
