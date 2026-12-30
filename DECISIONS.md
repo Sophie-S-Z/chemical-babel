@@ -161,7 +161,9 @@ No console error and no failed request in any engine.
 
 ## Open items for the owner
 
-- **Publish the site.** The repository is `Sophie-S-Z/chemical-babel` and it is private. GitHub Pages publishes from a private repository only on a paid plan, so the `pages` workflow fails at `configure-pages` while the repository stays private. The `test` workflow passes. To publish for nothing: make the repository public (Settings, General, Change visibility), then push again. The workflow now calls `configure-pages` with `enablement: true`, so it turns Pages on by itself and there is no settings step left. The app holds no secret: every visitor downloads all of it anyway. To keep the repository private, the site needs another host, and every free one asks for an account.
+- **Turn Pages on, once.** The repository `Sophie-S-Z/chemical-babel` is public, which GitHub Pages needs on a free plan. One step is left, and only the owner can do it: Settings, Pages, Build and deployment, Source: GitHub Actions. The `pages` workflow then runs on each push to `main` and needs no secret.
+
+  A workflow cannot do this step for the owner. `configure-pages` takes an `enablement` option, and it was tried: creating a Pages site needs a token that may create one, and the token Actions gives a workflow may not. The run answered `Create Pages site failed: Resource not accessible by integration`. Deploying to a site that already exists works with that same token, which is why the deploy itself still needs no API key. The option is out of the workflow again, so a run before Pages is on fails with the plainer `Get Pages site failed: Not Found`.
 - T-19: a check on a real Safari device (iPhone or Mac) is still useful. Playwright WebKit passed.
 - USER-TEST 1 to 4 need a deployed URL and test users.
 - T-17: a manual screen-reader pass of flow F-1 is still useful. axe-core reports no violation and Lighthouse Accessibility is 100.
