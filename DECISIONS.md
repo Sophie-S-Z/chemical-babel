@@ -61,6 +61,10 @@ On the main thread, starting RDKit.js blocked the page for about 1.1 s on a thro
 - An invalid address from the URL appears in the address field, so the visitor can correct it. A later render of the same fragment keeps what they have typed.
 - `shelf-error` and the goal bar leave the DOM when they do not apply, which is what "replaces the shelf card" and "shown only when a challenge is active" say.
 
+## Lint
+
+The project has no separate linter. `npm run build` runs `tsc --noEmit` first, and `tsconfig.json` turns on `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch` and `noImplicitOverride`. That catches dead code and unused values on each build and in CI, and it adds no dependency to keep up to date.
+
 ## Checks on the repository itself
 
 - A fresh `git clone` of the repository, then `npm ci`, `npm run build` and `npm test`: all pass, with 152 of 152 unit tests. This is the path that CI takes, so the committed lock file and the ignore rules are complete.

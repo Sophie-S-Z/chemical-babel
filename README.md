@@ -47,6 +47,10 @@ To make the social preview image again:
 npx tsx scripts/make-og.ts
 ```
 
+## Lint
+
+`npm run build` type-checks first. `tsconfig.json` turns on `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch` and `noImplicitOverride`, so unused code fails the build. There is no separate linter to keep up to date.
+
 ## Build
 
 ```bash
