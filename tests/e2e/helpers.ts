@@ -13,7 +13,9 @@ declare global {
 export const ORIGIN = "http://localhost:4173";
 
 /** The engine is a 7.4 MB WebAssembly download plus compile. */
-export const ENGINE_TIMEOUT = 15_000;
+/** The engine is a 2.4 MB download plus a WebAssembly compile: about 1 s idle, under 2 s with four
+ *  pages at once, and slower on a shared CI runner. 30 s leaves room without hiding a real failure. */
+export const ENGINE_TIMEOUT = 30_000;
 
 /** Every engine asset: the worker's script fetch and its .wasm fetch. */
 const RDKIT_ROUTE = "**/rdkit/**";
