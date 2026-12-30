@@ -1,0 +1,31 @@
+{
+  "name": "chemical-babel",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "copy-rdkit": "node scripts/copy-rdkit.mjs",
+    "predev": "npm run copy-rdkit",
+    "dev": "vite",
+    "prebuild": "npm run copy-rdkit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "pretest:e2e": "npm run copy-rdkit",
+    "test:e2e": "playwright test",
+    "deploy:preview": "npm run build && wrangler pages deploy dist --project-name chemical-babel --branch preview",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name chemical-babel --branch main"
+  },
+  "dependencies": {
+    "@rdkit/rdkit": "2026.9.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "tsx": "4.23.18",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "wrangler": "4.166.0"
+  }
+}

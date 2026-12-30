@@ -1,0 +1,5 @@
+node_modules
+dist
+public/rdkit
+test-results
+playwright-report

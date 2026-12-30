@@ -1,0 +1,117 @@
+// shelf.ts: the shelf card, the empty shelf, the shelf error, and the engine status line.
+import type { Desc } from '../chem';
+import { ruleOfFiveText } from '../state';
+import { COPY } from './copy';
+import { h, wrapNumbers } from './dom';
+
+export type EngineState = 'loading' | 'ready' | 'failed' | 'stopped';
+
+export interface Shelf {
+  root: HTMLElement;
+  card: HTMLElement;
+  errorRandom: HTMLButtonElement;
+  copyLink: HTMLButtonElement;
+  showText(address: string, smiles: string, heavyAtoms: number): void;
+  showBody(smiles: string, desc: Desc | null): void;
+  showError(): void;
+}
+
+export function createShelf(strip: HTMLOListElement): Shelf {
+  const address = h('code', { 'data-testid': 'address' });
+  const copyLink = h('button', { type: 'button', 'data-testid': 'copy-link' }, COPY.label.copyLink);
+  const smilesCode = h('code', { 'data-testid': 'smiles' });
+  const smilesLine = h('p', { class: 'smiles' }, h('span', { class: 'label' }, 'SMILES'), smilesCode);
+  const summary = h('p', { class: 'visually-hidden', 'aria-live': 'polite', 'data-testid': 'shelf-summary' });
+  const body = h('div', { class: 'body' });
+  const drawing = h('img', { width: '320', height: '240', 'data-testid': 'drawing', alt: '' });
+  const plate = h('div', { class: 'plate' }, drawing);
+  let blobUrl = '';
+
+  // tabindex -1: after a Find or Go, focus moves to the card, so the result is in view.
+  const card = h('section', { class: 'card', 'aria-label': 'Shelf', tabindex: '-1' },
+    h('div', { class: 'shelf-head' }, h('p', {}, h('span', { class: 'label' }, 'Address'), address), copyLink),
+    h('div', {},
+      h('p', { class: 'strip-head' }, h('span', { class: 'label', id: 'tokens-label' }, 'Tokens'), h('span', { class: 'hint' }, COPY.tokensHint)),
+      strip),
+    smilesLine,
+    body);
+
+  // Not primary: the Random button of the controls stays the one primary action.
+  const errorRandom = h('button', { type: 'button' }, COPY.label.random);
+  const error = h('section', { class: 'card', 'data-testid': 'shelf-error' },
+    h('p', {}, COPY.shelfError), h('div', {}, errorRandom));
+  // One slot holds the card or the error, never both. shelf-summary stays, so its live region survives.
+  const slot = h('div', {}, card);
+  const fill = (next: HTMLElement) => { if (slot.firstChild !== next) slot.replaceChildren(next); };
+
+  const props = (d: Desc) => {
+    const rows: [string, string][] = [
+      ['Canonical SMILES', d.canonical],
+      ['Molecular weight', d.weight.toFixed(1) + ' g/mol'],
+      ['cLogP', d.clogp.toFixed(2)],
+      ['TPSA', d.tpsa.toFixed(1) + ' Å²'],
+      ['H-bond donors', String(d.donors)],
+      ['H-bond acceptors', String(d.acceptors)],
+      ['Rotatable bonds', String(d.rotatable)],
+      ['Heavy atoms', String(d.heavyAtoms)],
+      ['Rings', String(d.rings)],
+      ['Rule of five', ruleOfFiveText(d.failed)],
+    ];
+    return h('table', { 'data-testid': 'props' },
+      h('tbody', {}, ...rows.map(([k, v]) => h('tr', {}, h('th', { scope: 'row' }, k), h('td', {}, v)))));
+  };
+
+  return {
+    root: h('div', {}, slot, summary), card, errorRandom, copyLink,
+    showText(a, smiles, heavyAtoms) {
+      fill(card);
+      address.textContent = a;
+      smilesCode.textContent = smiles;
+      smilesLine.hidden = smiles === '';
+      summary.textContent = `Shelf ${a}. SMILES: ${smiles === '' ? 'none' : smiles}. Heavy atoms: ${heavyAtoms}.`;
+    },
+    // desc is null while the engine is not Ready, after a failed call, and for the empty shelf.
+    showBody(smiles, desc) {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = '';
+      if (smiles === '') {
+        body.replaceChildren(h('p', { 'data-testid': 'empty-shelf' }, ...wrapNumbers(COPY.emptyShelf)));
+        return;
+      }
+      const note = h('p', { class: 'hint', 'data-testid': 'valid-note' }, COPY.validNote);
+      if (desc === null) {
+        // The plate keeps the place of the drawing, so the card does not jump when the engine is ready.
+        body.replaceChildren(h('div', { class: 'figure' }, h('p', { class: 'plate waiting' }, COPY.drawingWaits)), note);
+        return;
+      }
+      blobUrl = URL.createObjectURL(new Blob([desc.svg], { type: 'image/svg+xml' }));
+      drawing.src = blobUrl;
+      drawing.alt = '2D drawing of ' + desc.canonical;
+      const link = h('a', {
+        href: 'https://pubchem.ncbi.nlm.nih.gov/#query=' + desc.inchikey,
+        rel: 'noopener noreferrer', target: '_blank', 'data-testid': 'pubchem-link',
+      }, 'Look for this molecule in PubChem');
+      body.replaceChildren(h('div', { class: 'figure' }, plate, props(desc)), h('p', {}, link), note);
+    },
+    showError() {
+      fill(error);
+      summary.textContent = COPY.shelfError;
+    },
+  };
+}
+
+// The engine status line. onRetry runs for Try again (state Failed).
+export function createEngineStatus(onRetry: () => void) {
+  const line = h('p', { class: 'status', 'aria-live': 'polite', 'data-testid': 'engine-status' });
+  return {
+    line,
+    show(state: EngineState) {
+      if (state === 'ready') { line.replaceChildren(); return; }
+      if (state === 'loading') { line.replaceChildren(COPY.engineLoading + ' ', h('progress', { 'aria-label': 'Engine download' })); return; }
+      const failed = state === 'failed';
+      const button = h('button', { type: 'button' }, failed ? COPY.label.tryAgain : COPY.label.reload);
+      button.addEventListener('click', failed ? onRetry : () => location.reload());
+      line.replaceChildren((failed ? COPY.engineFailed : COPY.engineStopped) + ' ', button);
+    },
+  };
+}
