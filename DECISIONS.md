@@ -78,6 +78,10 @@ The 77 Playwright tests run in Chromium, as Start here section 2 requires. The o
 
 The project has no separate linter. `npm run build` runs `tsc --noEmit` first, and `tsconfig.json` turns on `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch` and `noImplicitOverride`. That catches dead code and unused values on each build and in CI, and it adds no dependency to keep up to date.
 
+## Browser support
+
+Start here, section 4 asks that a browser without `BigInt` show one sentence and nothing else. Checked by deleting `BigInt` before the page loads: `public/compat.js`, a classic script, un-hides the notice, the module bundle fails on its BigInt literals as expected, and `#app` stays empty.
+
 ## Checks on the repository itself
 
 - A fresh `git clone` of the repository, then `npm ci`, `npm run build` and `npm test`: all pass, with 152 of 152 unit tests. This is the path that CI takes, so the committed lock file and the ignore rules are complete.
