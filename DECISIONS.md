@@ -131,9 +131,20 @@ Measured after the redesign: axe-core finds 0 violations across the same 14 stat
 
 Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
 
+### The redesign in Firefox and WebKit
+
+The redesign leans on four things that a second engine could drop in silence, so each was checked in Firefox, WebKit and Chromium, in both colour schemes:
+
+- The themed drawing. A CSS variable and a `prefers-color-scheme` rule inside an SVG that is loaded through an `<img>` is the only way to colour it, because such an SVG cannot read the page's variables. All three engines honour it: the skeleton is dark on the near-white plate in light mode and light on the dark plate in dark mode, with red oxygen and blue nitrogen untouched. Had the variable not resolved, the skeleton would simply have vanished.
+- `backdrop-filter` resolves to `blur(20px) saturate(1.5)` in all three. It also sits behind `@supports`, so an engine without it still gets a solid panel.
+- `oklch()` with a variable lightness computes to the same value in all three, for the accent and for the element tiles.
+- The masked hexagon renders in all three.
+
+No console error and no failed request in any engine.
+
 ## Open items for the owner
 
-- Create the GitHub repository and turn on Pages (Settings, Pages, Source: GitHub Actions). Nothing else is needed; the workflow has no secret to fill in.
+- **Publish the site.** The repository is `Sophie-S-Z/chemical-babel` and it is private. GitHub Pages publishes from a private repository only on a paid plan, so the `pages` workflow fails at `configure-pages` while the repository stays private. The `test` workflow passes. To publish for nothing: make the repository public (Settings, General, Change visibility), then push again. The workflow now calls `configure-pages` with `enablement: true`, so it turns Pages on by itself and there is no settings step left. The app holds no secret: every visitor downloads all of it anyway. To keep the repository private, the site needs another host, and every free one asks for an account.
 - T-19: a check on a real Safari device (iPhone or Mac) is still useful. Playwright WebKit passed.
 - USER-TEST 1 to 4 need a deployed URL and test users.
 - T-17: a manual screen-reader pass of flow F-1 is still useful. axe-core reports no violation and Lighthouse Accessibility is 100.
