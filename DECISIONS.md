@@ -1,0 +1,83 @@
+# Decisions
+
+Each entry gives the decision or check and its result. Dates are 2026-12-30 unless stated.
+
+## Build set-up
+
+- The scaffold is written by hand. The result is the same as `npm create vite@latest -- --template vanilla-ts` without the template demo files, which the app would delete.
+- Tool versions, all pinned exactly: `typescript` 7.0.2, `vite` 8.3.8, `vitest` 5.1.1, `@playwright/test` 1.63.0, `wrangler` 4.166.0, `tsx`, and `@rdkit/rdkit` 2026.9.2.
+- `npm install vitest@5.1.1` fails on npm 10.9.9 with "Cannot read properties of null (reading 'edgesOut')", a bug in the peer-set resolver of npm. `npm install -D --save-exact --legacy-peer-deps vitest@5.1.1` installs the same version and works. Every other package installs normally.
+- `@playwright/test` is pinned to 1.63.0, which matches the Chromium build installed on the build machine. A different version needs `npx playwright install chromium`.
+- `dist/rdkit/2026.9.2/RDKit_minimal.wasm` has 7,394,153 bytes, as the PRD states.
+
+## Hosting without an API key (owner request)
+
+The owner asked for a host that costs nothing and needs no API key. The choice is **GitHub Pages through GitHub Actions**.
+
+- `.github/workflows/pages.yml` builds and publishes on each push to `main`. It needs no secret and no token: Actions signs the deploy with its own OpenID Connect identity. The owner turns it on one time under Settings, Pages, Source: GitHub Actions.
+- A project site lives at `/<repository>/`, so the workflow sets `BASE_PATH`. `vite.config.ts` reads it into `base`, and every asset path in the app comes from `import.meta.env.BASE_URL`: the RDKit folder in `src/worker.ts`, and the links in `index.html`, which Vite rewrites. The hexagon in `src/style.css` is an inline data URI, so it needs no path at all.
+- GitHub Pages sends no custom headers, so `public/_headers` does nothing there. The build plugin `csp-meta` puts the same policy in the page as a `<meta>` element, which is the policy on such a host. `public/_headers` stays for Cloudflare Pages.
+- Checked: `BASE_PATH=/chemical-babel/ npm run build`, served from a plain static server with no custom headers at that subpath. The engine started, the paracetamol shelf showed each property value, Random opened a new shelf, and the browser logged no error and no failed request.
+- Cloudflare Pages stays supported (`npm run deploy`), but it needs a Cloudflare account and `wrangler login`.
+- Claude Artifacts was considered and rejected: its pages run under a policy that blocks `eval`, and RDKit.js needs `'unsafe-eval'`. A blocked resource fails with no message on the page, and a private artifact cannot be opened for a check, so the failure could not be ruled out.
+
+## Assumption checks (PRD section 12)
+
+| ID | Result |
+| --- | --- |
+| A-1 | Passed. Under the section 7 policy the drawing appears in well under a second, and the console has no Content-Security-Policy message. |
+| A-2 | The engine runs in a Web Worker. Details below. |
+| A-3 | Passed on 2026-11-23. `https://pubchem.ncbi.nlm.nih.gov/#query=RZVAJINKPMORJF-UHFFFAOYSA-N` opened in headless Chromium and the page listed acetaminophen and paracetamol. The fallback format `/compound/<InChIKey>` also works. The app keeps the `#query=` format. |
+| A-4 | Not done. It needs a Cloudflare preview URL, which is an owner task. It does not apply to GitHub Pages, which serves `.wasm` as `application/wasm` and compresses it. |
+| A-5 | Passed on 2026-11-29 in Firefox 155.0 and WebKit 26.6 (the engine of Safari). The paracetamol shelf showed each value of the property vectors, the drawing, and the PubChem link. No console error and no policy violation. Firefox logs one warning from the RDKit WebAssembly build ("'try' instruction is deprecated"). A check on a real Safari device is still useful. |
+| A-6 | No check necessary. The app shows no `chi` field. |
+| A-7 | The RDKit licence came from `https://raw.githubusercontent.com/rdkit/rdkit/master/license.txt` (HTTP 200, 1,580 bytes, BSD 3-Clause). The selfies licence came from `selfies-2.2.0.dist-info/LICENSE` of the installed wheel (11,542 bytes, Apache 2.0). The owner must still confirm the licence duties of section 6. |
+| A-8, A-9 | Need USER-TEST 2 and USER-TEST 3. |
+
+## A-2: the engine runs in a Web Worker
+
+On the main thread, starting RDKit.js blocked the page for about 1.1 s on a throttled phone, and Lighthouse Performance was 52 with a Total Blocking Time of 1,130 ms against a limit of 200 ms. With the engine blocked, Performance was 100. Measured call times all passed their limits (median of 20 calls in Chromium with CPU throttling 4x): `read` plus `decode` 0.25 ms, `describe` 13.7 ms, `drawDrugLike` 5.1 ms, `searchSmiles` 9.6 ms for aspirin and 69 ms for a chain of 400 C atoms. Only the one-time start was the problem, so the A-2 fallback applies.
+
+- `src/worker.ts` is the worker. Vite bundles it as a module worker (`worker.format: 'es'`), so it uses the same `chem.ts`, `search.ts`, `druglike.ts`, `challenges.ts` and `guard.ts` as the unit tests. The PRD names a classic worker at `public/rdkit-worker.js`; a file in `public/` cannot import those modules and would need a second copy of that code.
+- A module worker has no `importScripts`. The worker fetches `RDKit_minimal.js` and runs the text with `new Function`. The policy permits it, because RDKit.js needs `'unsafe-eval'` in any case. The policy text did not change.
+- A first try used a classic worker (`worker.format: 'iife'`) with `importScripts`. The build worked, but the Vite dev server serves a classic worker with ES `import` lines, and the engine did not start under `npm run dev`. The module worker works under `npm run dev`, `npm run preview`, and the build.
+- The worker has three messages: `shelf` (`describe`, plus the goal test of the active challenge c2 to c6), `search` (`searchSmiles`), and `draw` (`drawDrugLike`).
+- Each call goes through `safeCall` with the fallbacks of the FR-17 table. Each answer reports whether the engine stopped; the page then shows copy `engine-stopped` and makes no more calls. If the worker crashes, each open call gets its fallback and the state becomes Stopped.
+- Render sequence step 8: each `shelf` answer carries the render number, and the page discards an answer for an old render.
+- The goal test of c1 stays on the main thread. It reads only `graphFacts`.
+
+## Design and user-experience decisions
+
+`DESIGN.md` holds the visual rules. The decisions behind them:
+
+- The token tiles take the element hues of the RDKit drawing, so a token and its atom match. The interface itself keeps one accent colour.
+- Below 600 px the drawing comes first in the card. A review found that on a 390 px phone the result of Random was below the fold, so pressing Random gave almost no visible feedback.
+- The picker shows each group label beside its tiles, so all 32 tiles fit a phone screen. Before that it opened scrolled past Carbon, because focus starts on the current token, which is `[nop]` on an empty shelf.
+- The indeterminate `<progress>` element animates in Chromium even under `prefers-reduced-motion: reduce`. PRD section 9 says the app has no animation, so the bar is a static track.
+- The goal bar is sticky, and a `ResizeObserver` sets `scroll-padding-top` from its measured height, so it never covers a focused element. A fixed value was too small for the tallest goal text at 320 px.
+- After a successful Find or Go, focus moves to the shelf card. Searching for the molecule already on screen otherwise looked like nothing had happened.
+- An empty Find focuses the field and sends nothing, except that with the engine Failed or Stopped FR-10 still shows its message.
+- An invalid address from the URL appears in the address field, so the visitor can correct it. A later render of the same fragment keeps what they have typed.
+- `shelf-error` and the goal bar leave the DOM when they do not apply, which is what "replaces the shelf card" and "shown only when a challenge is active" say.
+
+## Tests
+
+- 152 Vitest unit tests: the core vectors and both property tests, the 10 space vectors, the 47 read vectors, the 2,000 rows of `decode.json`, the encoder vectors, the fragment and rule-of-five vectors, the guard test, the 35 search vectors with the same-address sets and guard vectors, the `isDrugLike` vectors, 10,000 `drawDrugLike` calls, the property vectors, and the challenge tests.
+- 77 Playwright tests in Chromium, one file for each flow F-1 to F-7 plus the same-origin test.
+- Three test faults found on the first run, all in the tests and not in the app:
+  1. An init script cannot observe `document.documentElement`, which is still null at that moment. The FR-1 timing test now observes `document`.
+  2. The challenge panel helper clicked the `<summary>` unconditionally, which closed a panel that was already open. It now opens the panel only when it is shut.
+  3. The c1 goal-bar assertion used the capitalised goal text of the Challenges panel. The `goal-open` copy of c1 is its own line in section 5, with a lowercase "find".
+- `page.goto` to the URL the page already shows does not reload it, so the two share tests now open the copied link on a fresh page, which is what a receiver does.
+
+## Open items for the owner
+
+- Create the GitHub repository and turn on Pages (Settings, Pages, Source: GitHub Actions). Nothing else is needed; the workflow has no secret to fill in.
+- T-19: a check on a real Safari device (iPhone or Mac) is still useful. Playwright WebKit passed.
+- USER-TEST 1 to 4 need a deployed URL and test users.
+- T-17: a manual screen-reader pass of flow F-1 is still useful. axe-core reports no violation and Lighthouse Accessibility is 100.
+- Three choices of the design need approval, because the PRD is not explicit:
+  - The token tiles show tokens without brackets ("=O", "=Branch" over "1"). PRD section 5 says "Each button shows its token". The accessible name is the exact token. To show the brackets, change `paint` in `src/ui/tokens.ts`.
+  - Four short strings are new: the label "Tokens", the hint "Press a token to change it.", the plate text "The drawing and the properties need the chemistry engine.", and the picker title "Change token N".
+  - The atom tiles use the element hues of the RDKit drawing. The interface keeps one accent colour, and the element hues are data. Start here, section 4 says "One accent colour".
+- Q-1 to Q-4 of PRD section 12 have no answer yet. The build uses the defaults: MIT licence, paracetamol start shelf, no analytics, the host's own address.
