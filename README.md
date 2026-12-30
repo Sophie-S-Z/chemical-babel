@@ -71,7 +71,9 @@ On a free GitHub account, Pages publishes only from a public repository. The app
 
 A host that sends no custom headers, such as GitHub Pages, gets the Content-Security-Policy from the `<meta>` element that the build puts in the page. A host that reads `public/_headers`, such as Cloudflare Pages, gets the same policy as a response header.
 
-Production URL: not deployed yet.
+Production URL: **https://sophie-s-z.github.io/chemical-babel/**
+
+It publishes on each push to `main`. Pages was turned on once under Settings, Pages, Source: GitHub Actions; a workflow cannot do that step itself, because the token Actions gives it may deploy to a Pages site but may not create one.
 
 ## Structure
 

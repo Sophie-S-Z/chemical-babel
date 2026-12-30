@@ -161,11 +161,13 @@ No console error and no failed request in any engine.
 
 ## Open items for the owner
 
-- **Turn Pages on, once.** The repository `Sophie-S-Z/chemical-babel` is public, which GitHub Pages needs on a free plan. One step is left, and only the owner can do it: Settings, Pages, Build and deployment, Source: GitHub Actions. The `pages` workflow then runs on each push to `main` and needs no secret.
+- ~~Publish the site.~~ **Done.** The app is live at https://sophie-s-z.github.io/chemical-babel/ and publishes on each push to `main`. It cost nothing and uses no API key and no secret. Two steps needed the owner, because this session's GitHub access permits neither: making the repository public, which a free plan needs for Pages, and turning Pages on under Settings, Pages, Source: GitHub Actions.
 
-  A workflow cannot do this step for the owner. `configure-pages` takes an `enablement` option, and it was tried: creating a Pages site needs a token that may create one, and the token Actions gives a workflow may not. The run answered `Create Pages site failed: Resource not accessible by integration`. Deploying to a site that already exists works with that same token, which is why the deploy itself still needs no API key. The option is out of the workflow again, so a run before Pages is on fails with the plainer `Get Pages site failed: Not Found`.
+  Checked against the live URL, not only against a green workflow: the engine started from the 7.4 MB `.wasm`, which GitHub Pages serves as `application/wasm`; the paracetamol shelf gave every value of the section 11 property vectors; search found aspirin; a token change rewrote the molecule; challenge c2 read "Solved with 5 tokens. Par: 5."; `og:image` had been rewritten to its absolute URL; and the browser logged no error and no failed request. GitHub Pages sends no custom headers, so the Content-Security-Policy came from the `<meta>` element the build injects, and the engine still ran under it.
+
+  Turning Pages on cannot be automated, and this was tested rather than assumed. `configure-pages` takes an `enablement` option; with it, the run answered `Create Pages site failed: Resource not accessible by integration`. The token that Actions gives a workflow may deploy to a Pages site that exists, but may not create one, which is also why the deploy needs no API key. The option is out of the workflow again, so a run before Pages is on fails with the plainer `Get Pages site failed: Not Found`.
 - T-19: a check on a real Safari device (iPhone or Mac) is still useful. Playwright WebKit passed.
-- USER-TEST 1 to 4 need a deployed URL and test users.
+- USER-TEST 1 to 4 need test users. The deployed URL is ready for them.
 - T-17: a manual screen-reader pass of flow F-1 is still useful. axe-core reports no violation and Lighthouse Accessibility is 100.
 - Three choices of the design need approval, because the PRD is not explicit:
   - The token tiles show tokens without brackets ("=O", "=Branch" over "1"). PRD section 5 says "Each button shows its token". The accessible name is the exact token. To show the brackets, change `paint` in `src/ui/tokens.ts`.
