@@ -77,16 +77,15 @@ async function engineCall<T>(request: Request, fallback: T): Promise<T> {
 }
 
 // Runs an action that needs the engine. While the engine loads, the button is busy and the action waits.
-// Returns undefined if the visitor went to a different shelf before the result came (render sequence, step 8).
-async function withEngine<T>(button: HTMLButtonElement, label: string, request: Request, fallback: T): Promise<T | undefined> {
-  const address = shelf?.address;
+// The result is never dropped: step 8 of the render sequence discards a stale shelf render, not an
+// action that the visitor asked for. FR-8 and FR-10 each end in a shelf or a message.
+async function withEngine<T>(button: HTMLButtonElement, label: string, request: Request, fallback: T): Promise<T> {
   if (engine === 'loading') {
     setBusy(button, label, true);
     await (engineLoad ?? startEngine());
     setBusy(button, label, false);
   }
-  const value = await engineCall(request, fallback);
-  return shelf?.address === address ? value : undefined;
+  return engineCall(request, fallback);
 }
 
 // ----- Render sequence -----
@@ -138,11 +137,11 @@ function render(fromRandom = false): void {
   showGoal();
 
   // With the engine Ready, the old drawing stays until the new one comes, so the card does not flash.
-  if (engine !== 'ready') { view.showBody(smiles, null); return; }
+  if (engine !== 'ready') { view.showBody(smiles, null, true); return; }
   const fallback: ShelfResult = { desc: null, solved: false };
   void engineCall({ op: 'shelf', smiles, digits, challenge }, fallback).then((r) => {
     if (id !== renders) return;               // the visitor went to a different shelf
-    view.showBody(smiles, r.desc);
+    view.showBody(smiles, r.desc, false);
     showGoal(r.solved);
   });
 }
@@ -191,16 +190,13 @@ async function onRandom(button: HTMLButtonElement): Promise<void> {
   if (anyShelf()) { navigate(random(), true); return; }
   const digits = await withEngine<number[] | null>(button, COPY.label.random, { op: 'draw' }, null);
   // The visitor can start c1 or select Any shelf during the wait. The mode at the end decides.
-  if (digits !== undefined) navigate(digits && !anyShelf() ? search(digits) : random(), true);
+  navigate(digits && !anyShelf() ? search(digits) : random(), true);
 }
 
 async function onFind(): Promise<void> {
   const input = controls.searchInput.value;
   controls.searchMessage.textContent = '';
-  // An empty input sends nothing. With the engine Failed or Stopped, FR-10 still shows its message.
-  if (input.trim() === '' && (engine === 'loading' || engine === 'ready')) { controls.searchInput.focus(); return; }
   const r = await withEngine<SearchResult>(controls.searchButton, COPY.label.find, { op: 'search', input }, { reason: 'engine' });
-  if (r === undefined) return;
   if ('digits' in r) showResult(search(r.digits));
   else controls.searchMessage.textContent = COPY.search[r.reason];
 }

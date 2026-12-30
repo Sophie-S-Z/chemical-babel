@@ -162,7 +162,8 @@ test.describe("FR-10 search and the engine state", () => {
 });
 
 test.describe("FR-10 the search field", () => {
-  test("an empty Find focuses the field and sends nothing", async ({ page }) => {
+  // FR-10 names no empty-input case, and searchSmiles answers 'invalid' for empty text.
+  test("an empty Find shows the invalid message and keeps the shelf", async ({ page }) => {
     await gotoAddress(page, ADDR.paracetamol);
     await waitForEngine(page);
 
@@ -170,8 +171,7 @@ test.describe("FR-10 the search field", () => {
     await page.getByTestId("search-input").fill("");
     await page.getByTestId("search-button").click();
 
-    await expect(page.getByTestId("search-input")).toBeFocused();
-    await expect(page.getByTestId("search-message")).toHaveText("");
+    await expect(page.getByTestId("search-message")).toHaveText(COPY.searchInvalid);
     expect(await addressText(page)).toBe(before);
     await expectNotBusy(page.getByTestId("search-button"));
   });

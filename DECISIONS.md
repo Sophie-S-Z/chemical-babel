@@ -107,6 +107,14 @@ Start here, section 4 asks that a browser without `BigInt` show one sentence and
 - A fourth fault appeared only on a later run: the c1 test pressed Random once and expected "Draws used: 1 of 10". About 9 % of uniform shelves hold a ring, so that draw can solve c1 at once and the bar then reads "Ring found in 1 draws." The test now accepts either line. The app was right both times.
 - `page.goto` to the URL the page already shows does not reload it, so the two share tests now open the copied link on a fresh page, which is what a receiver does.
 
+## Review of the rebuilt source
+
+An independent review read the whole source against the PRD. It reported the frozen code, the copy, the Blob URL and listener lifetimes, the worker protocol and the GitHub Pages path as clean, and it confirmed the fidelity result above from its own comparison. It found three defects, each now fixed and each checked by hand afterwards:
+
+1. `withEngine` discarded the result of Random and of Find when the shelf address changed while the engine was still loading. Step 8 of the render sequence discards a stale shelf render; it does not cancel an action the visitor asked for, and FR-8 and FR-10 each end in a shelf or a message. The guard is gone, so an action always finishes. The rule that protects challenge c1 stays: Random reads the mode again after the wait. Checked with the engine delayed by 3 s: Find for `c1ccccc1` opens the benzene shelf even after a token change during the wait.
+2. An empty Find focused the field and sent nothing. FR-10 names no empty-input case, and `searchSmiles` answers `invalid` for empty text, so the app now shows copy `search-invalid`. The field's placeholder is italic, which was the real cause of the confusion that first prompted the special case.
+3. With the engine Ready and `describe` returning `null`, the shelf showed the plate text "The drawing and the properties need the chemistry engine." while the status line was empty, so the two contradicted each other. The plate now appears only while the engine is not Ready. With the engine Ready the shelf shows the address, the tokens and the SMILES, as the FR-17 table asks. Checked by making `get_mol` return `null` for one molecule.
+
 ## Open items for the owner
 
 - Create the GitHub repository and turn on Pages (Settings, Pages, Source: GitHub Actions). Nothing else is needed; the workflow has no secret to fill in.
@@ -116,5 +124,7 @@ Start here, section 4 asks that a browser without `BigInt` show one sentence and
 - Three choices of the design need approval, because the PRD is not explicit:
   - The token tiles show tokens without brackets ("=O", "=Branch" over "1"). PRD section 5 says "Each button shows its token". The accessible name is the exact token. To show the brackets, change `paint` in `src/ui/tokens.ts`.
   - Four short strings are new: the label "Tokens", the hint "Press a token to change it.", the plate text "The drawing and the properties need the chemistry engine.", and the picker title "Change token N".
+  - The page carries other short strings that section 5 does not list, because the structure needs them: the labels "Address" and "SMILES", the summaries "Challenges" and "About and limits", the accessible names "Shelf", "Controls", "Random mode", "Engine download" and "Start: <challenge>", the word "none" for an empty SMILES in `shelf-summary`, the goal-bar prefix "Challenge: ", and "Par: ... Best: ..." in the Challenges panel.
+  - `public/favicon.svg` uses the ink colour of the design, with a dark variant, where the T-1 block has `stroke="#1f6feb"`. `index.html` adds two `theme-color` elements that the T-1 head block does not have. Both are design choices and neither changes behaviour. To return to the letter of T-1, restore the stroke colour and drop the `<style>` and the two elements.
   - The atom tiles use the element hues of the RDKit drawing. The interface keeps one accent colour, and the element hues are data. Start here, section 4 says "One accent colour".
 - Q-1 to Q-4 of PRD section 12 have no answer yet. The build uses the defaults: MIT licence, paracetamol start shelf, no analytics, the host's own address.

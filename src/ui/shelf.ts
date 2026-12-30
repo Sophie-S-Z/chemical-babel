@@ -12,7 +12,7 @@ export interface Shelf {
   errorRandom: HTMLButtonElement;
   copyLink: HTMLButtonElement;
   showText(address: string, smiles: string, heavyAtoms: number): void;
-  showBody(smiles: string, desc: Desc | null): void;
+  showBody(smiles: string, desc: Desc | null, waiting: boolean): void;
   showError(): void;
 }
 
@@ -71,7 +71,8 @@ export function createShelf(strip: HTMLOListElement): Shelf {
       summary.textContent = `Shelf ${a}. SMILES: ${smiles === '' ? 'none' : smiles}. Heavy atoms: ${heavyAtoms}.`;
     },
     // desc is null while the engine is not Ready, after a failed call, and for the empty shelf.
-    showBody(smiles, desc) {
+    // waiting is true only while the engine is not Ready, so the plate never contradicts the status line.
+    showBody(smiles, desc, waiting) {
       if (blobUrl) URL.revokeObjectURL(blobUrl);
       blobUrl = '';
       if (smiles === '') {
@@ -81,7 +82,8 @@ export function createShelf(strip: HTMLOListElement): Shelf {
       const note = h('p', { class: 'hint', 'data-testid': 'valid-note' }, COPY.validNote);
       if (desc === null) {
         // The plate keeps the place of the drawing, so the card does not jump when the engine is ready.
-        body.replaceChildren(h('div', { class: 'figure' }, h('p', { class: 'plate waiting' }, COPY.drawingWaits)), note);
+        // With the engine Ready and no description, FR-17 asks for the tokens and the SMILES alone.
+        body.replaceChildren(...(waiting ? [h('div', { class: 'figure' }, h('p', { class: 'plate waiting' }, COPY.drawingWaits))] : []), note);
         return;
       }
       blobUrl = URL.createObjectURL(new Blob([desc.svg], { type: 'image/svg+xml' }));
