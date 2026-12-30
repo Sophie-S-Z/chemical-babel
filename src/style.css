@@ -239,10 +239,12 @@ input::placeholder { color: var(--muted); font-style: italic; }
 .message { color: var(--error); margin-top: 0.35rem; font-size: 0.9rem; }
 
 /* The mode switch: two native radios in one segmented frame. */
+/* No padding on the frame, so each option is itself a 44 px target and the control still
+   stands 46 px tall beside the 44 px primary button. */
 fieldset {
   display: inline-flex;
   margin: 0;
-  padding: 3px;
+  padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--sunk);
@@ -252,9 +254,9 @@ legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-pat
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 0.75rem;
-  border-radius: 7px;
+  border-radius: 9px;
   cursor: pointer;
   white-space: nowrap;
   font-size: 0.9375rem;
