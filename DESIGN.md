@@ -45,6 +45,8 @@ The shelf card, the goal bar and the picker share one surface: a translucent pan
 
 ### The drawing
 
+Every molecule is drawn at one scale. RDKit fits a molecule to its canvas, so a three-atom ring came out as large as a thirteen-atom one and the bond lengths changed from shelf to shelf. `src/chem.ts` fixes the bond length at 48, so a small molecule looks small and two shelves can be compared. A molecule too big for the canvas, which is most above about ten heavy atoms, still shrinks to fit.
+
 RDKit paints a black skeleton on one white rectangle, which fights a dark page. The drawing goes into an `<img>`, so it cannot read the page's variables. `src/ui/shelf.ts` gives the SVG its own variable and a `prefers-color-scheme` rule, drops the white rectangle, and lets the drawing answer the scheme itself. Element colours, red oxygen and blue nitrogen, are untouched, because they carry meaning. Light mode keeps the near-white plate that chemists expect; dark mode draws the skeleton in light ink on the dark surface.
 
 ## Token tiles

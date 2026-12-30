@@ -78,7 +78,9 @@ The 77 Playwright tests run in Chromium, as Start here section 2 requires. The o
 
 The source was rewritten after the first copy was lost, so the frozen modules were compared with the reference code line by line, not only by their test vectors. Each app module and each PRD code block was put through esbuild, which removes the TypeScript annotations exactly and prints both sides the same way, and then compared.
 
-Every reference line of `core/babel-core.ts` (Start here section 3) and of `space.ts`, `search.ts`, `druglike.ts`, `chem.ts`, `state.ts`, `challenges.ts` and `guard.ts` (PRD section 8) is present, with no logic change.
+Every reference line of `core/babel-core.ts` (Start here section 3) and of `space.ts`, `search.ts`, `druglike.ts`, `chem.ts`, `state.ts`, `challenges.ts` and `guard.ts` (PRD section 8) was present, with no logic change.
+
+`chem.ts` has since diverged by one line, on purpose: it asks RDKit for the drawing at a fixed bond length rather than fitting each molecule to the canvas. "One scale for every drawing" below gives the reason and the measurements. Nothing else changed, and no address depends on the drawing.
 
 `selfies.ts` differs on three lines, and the difference is a type narrowing only: `INFO` holds a union, so the atom branch binds `const a = t as AtomInfo` and then reads `a.order`, `a.cap` and `a.el` where the reference reads `t.order`, `t.cap` and `t.el`. `a` is `t`. Nothing an address depends on changed, which the 47 read vectors, the 2,000 decoder rows and the 35 search vectors confirm from the other direction.
 
@@ -147,6 +149,14 @@ A designer reviewed the redesign with fresh eyes, from screenshots at three widt
 - The signature movement left empty slots for about 150 ms, because only changed glyphs animate and they started from nothing. They now start faintly visible, so the address reads as a flip rather than a gap.
 
 One finding was checked and rejected: the grain layer was reported as rendering nothing in either scheme. Comparing a flat patch of the page with the layer switched off shows that it does change pixels in both, so it stays.
+
+### One scale for every drawing
+
+Spotted on the live site: cyclopropane filled the plate edge to edge, because RDKit fits a molecule to its canvas, so three atoms were drawn as large as thirteen and the bond lengths changed from shelf to shelf. `src/chem.ts` now asks for the drawing with `get_svg_with_highlights` and `fixedBondLength: 48` instead of `get_svg(width, height)`. Every molecule is drawn at one scale; one too big for the canvas still shrinks to fit, which is most above about ten heavy atoms.
+
+Measured at 320 by 240, drawn width before and after: cyclopropane 187 to 62, benzene 249 to 144, glycine 288 to 255, paracetamol and anything larger unchanged, because they already filled the canvas. The SVG that comes back has the same shape, so the colour-scheme rewrite still applies: it starts with the same header, carries one white ground and the `#000000` skeleton, and keeps its element colours.
+
+This is a change to the reference code of PRD section 8.5, which otherwise matches character for character. It touches the drawing only and no address depends on it.
 
 ### The redesign in Firefox and WebKit
 
