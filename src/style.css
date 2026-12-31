@@ -1,418 +1,369 @@
-/* Chemical Babel: "deep field".
-   The app looks into a library of 10^30 molecules, so it reads as a precision instrument floating over a
-   living field. One accent carries the interface; every other colour comes from the chemistry, because an
-   atom's tile takes the hue that atom has in the drawing. DESIGN.md records the rules.
-   Motion is one system (two durations, one curve) and stops completely under prefers-reduced-motion. */
+/* Chemical Babel: a printed chemical register.
+   The product's own words are shelf, address and library, so the page is built as a catalogue of
+   specimens: an accession number, a plate, and a register of measured properties. Ink on paper.
+   The interface carries no colour of its own. Every colour on the page comes from the chemistry,
+   which is why an atom's tile takes the hue that atom has in the plate. DESIGN.md records the rules. */
 
-:root {
-  /* Surfaces */
-  --bg: oklch(0.975 0.007 275);
-  --bg-2: oklch(0.951 0.016 272);
-  --panel: oklch(1 0 0 / 0.68);
-  --panel-solid: oklch(0.995 0.003 275);
-  --edge: oklch(1 0 0 / 0.9);            /* the lit top edge of a glass panel */
-  --sunk: oklch(0.985 0.004 275 / 0.75); /* input wells */
-
-  /* Ink */
-  --text: oklch(0.22 0.03 278);
-  --muted: oklch(0.452 0.025 278);
-  --line: oklch(0.80 0.022 278);
-  --line-strong: oklch(0.595 0.03 278);
-
-  /* The one accent */
-  --accent: oklch(0.5 0.2 283);
-  --accent-soft: oklch(0.5 0.2 283 / 0.1);
-  --on-accent: oklch(0.99 0.005 283);
-  --error: oklch(0.5 0.19 25);
-
-  /* Atom tiles: lightness of fill, text and border. Chroma scales with --c. */
-  --tile-bg: 0.955;
-  --tile-fg: 0.42;
-  --tile-line: 0.66;
-
-  /* Field */
-  --field-1: oklch(0.72 0.17 285 / 0.3);
-  --field-2: oklch(0.78 0.13 215 / 0.26);
-  --field-3: oklch(0.8 0.14 330 / 0.2);
-  --grain-opacity: 0.32;
-  --grain-blend: soft-light;
-
-  /* Form */
-  --radius: 10px;
-  --radius-lg: 18px;
-  --shadow-panel: 0 1px 2px oklch(0.3 0.05 278 / 0.05), 0 12px 32px -14px oklch(0.3 0.08 278 / 0.3);
-  --shadow-lift: 0 2px 6px oklch(0.3 0.05 278 / 0.1), 0 32px 60px -20px oklch(0.25 0.1 278 / 0.45);
-
-  /* Motion: two durations, one curve. */
-  --dur-1: 130ms;
-  --dur-2: 220ms;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.55;
-  color-scheme: light dark;
+/* ---------- Type: one serif for human prose, one mono for everything a machine produced. ---------- */
+@font-face {
+  font-family: "EB Garamond";
+  src: url("./fonts/ebgaramond-normal-400_700.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("./fonts/plexmono-normal-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("./fonts/plexmono-normal-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
 }
 
+:root {
+  /* Paper and ink. No third hue: the chemistry supplies every colour on the page. */
+  --paper: oklch(0.967 0.004 250);
+  --sheet: oklch(0.993 0.002 250);
+  --ink: oklch(0.19 0.016 265);
+  --ink-2: oklch(0.445 0.014 265);
+  --rule: oklch(0.845 0.008 265);
+  --rule-2: oklch(0.62 0.012 265);
+  --on-ink: oklch(0.975 0.003 250);
+  /* Red ink, used only to mark a correction, as a register would. */
+  --oxide: oklch(0.47 0.17 32);
+  --grain: 0.055;
+  --grain-blend: multiply;
+  --grid: oklch(0.19 0.016 265 / 0.055);
+
+  /* Atom tiles, mixed as printing inks: lightness of fill, of text and of rule. */
+  --tile-bg: 0.952;
+  --tile-fg: 0.405;
+  --tile-rule: 0.76;
+
+  --serif: "EB Garamond", Iowan Old Style, Palatino, Georgia, serif;
+  --mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion: two durations, one curve. */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light dark;
+  font-family: var(--serif);
+  line-height: 1.5;
+}
+
+/* A darkroom print rather than a lit screen: the same register, inverted, still flat. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: oklch(0.165 0.022 278);
-    --bg-2: oklch(0.123 0.03 283);
-    --panel: oklch(0.31 0.022 278 / 0.45);
-    --panel-solid: oklch(0.225 0.022 278);
-    --edge: oklch(0.85 0.04 278 / 0.16);
-    --sunk: oklch(0.14 0.02 278 / 0.6);
+    --paper: oklch(0.172 0.013 265);
+    --sheet: oklch(0.228 0.013 265);
+    --ink: oklch(0.935 0.008 265);
+    --ink-2: oklch(0.715 0.013 265);
+    --rule: oklch(0.335 0.013 265);
+    --rule-2: oklch(0.525 0.015 265);
+    --on-ink: oklch(0.16 0.014 265);
+    --oxide: oklch(0.735 0.15 32);
+    --grain: 0.05;
+    --grain-blend: screen;
+    --grid: oklch(0.935 0.008 265 / 0.06);
 
-    --text: oklch(0.95 0.012 278);
-    --muted: oklch(0.742 0.025 278);
-    --line: oklch(0.375 0.022 278);
-    --line-strong: oklch(0.575 0.03 278);
-
-    --accent: oklch(0.8 0.16 288);
-    --accent-soft: oklch(0.8 0.16 288 / 0.16);
-    --on-accent: oklch(0.17 0.045 288);
-    --error: oklch(0.775 0.14 25);
-
-    --tile-bg: 0.305;
-    --tile-fg: 0.885;
-    --tile-line: 0.57;
-
-    --field-1: oklch(0.55 0.21 288 / 0.4);
-    --field-2: oklch(0.52 0.17 215 / 0.34);
-    --field-3: oklch(0.5 0.2 330 / 0.26);
-    --grain-opacity: 0.26;
-    --grain-blend: overlay;
-
-    --shadow-panel: 0 1px 2px oklch(0 0 0 / 0.3), 0 14px 36px -16px oklch(0 0 0 / 0.65);
-    --shadow-lift: 0 2px 8px oklch(0 0 0 / 0.4), 0 36px 70px -22px oklch(0 0 0 / 0.8);
+    --tile-bg: 0.3;
+    --tile-fg: 0.88;
+    --tile-rule: 0.5;
   }
 }
 
-/* ---------- Base. Element rules come first, so each class rule below wins. ---------- */
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.0625rem;
   overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
-p { margin: 0; }
-code { font-family: var(--mono); overflow-wrap: anywhere; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-a { color: var(--accent); text-underline-offset: 0.18em; padding-block: 0.75rem; }
-
-/* The field: three soft lights that drift behind everything, and a fine grain over them.
-   Both are decoration on ::before / ::after, so they add no element and no tab stop. */
-body::before,
+/* The fibre of the paper. It is the only texture, and it never moves: a printed page does not drift. */
 body::after {
   content: "";
   position: fixed;
-  pointer-events: none;
-  z-index: -1;
-}
-body::before {
-  inset: -30%;
-  background:
-    radial-gradient(38% 34% at 18% 16%, var(--field-1), transparent 68%),
-    radial-gradient(34% 30% at 82% 8%, var(--field-2), transparent 68%),
-    radial-gradient(46% 42% at 62% 88%, var(--field-3), transparent 70%),
-    var(--bg-2);
-}
-body::after {
   inset: 0;
-  opacity: var(--grain-opacity);
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain);
   mix-blend-mode: var(--grain-blend);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-@media (prefers-reduced-motion: no-preference) {
-  body::before { animation: drift 74s var(--ease) infinite alternate; }
-}
-@keyframes drift {
-  from { transform: translate3d(-2%, -1%, 0) scale(1); }
-  to { transform: translate3d(3%, 2%, 0) scale(1.08); }
-}
+p { margin: 0; }
+code { font-family: var(--mono); overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; padding-block: 0.7rem; }
+a:hover { text-decoration-thickness: 2px; }
 
-/* ---------- Type: one family, hierarchy from size and weight. ---------- */
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
 h1 {
-  margin: 0 0 0.6rem;
-  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
-  line-height: 1.08;
-  font-weight: 760;
-  letter-spacing: -0.03em;
+  margin: 0 0 0.45rem;
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
 }
-h2 { margin: 0; font-size: 1.1875rem; line-height: 1.3; font-weight: 650; letter-spacing: -0.012em; }
-h3 { margin: 0; font-size: 1rem; font-weight: 650; }
+h2 { margin: 0; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.012em; }
+h3 { margin: 0; font-size: 1.0625rem; }
+
+/* A field label in a register: small, mono, quiet. Not an eyebrow over a heading. */
 .label {
   display: block;
-  font-size: 0.8125rem;
-  font-weight: 620;
-  letter-spacing: 0.01em;
-  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
 }
-.hint { font-size: 0.8125rem; color: var(--muted); }
+.hint { font-size: 0.9375rem; color: var(--ink-2); }
 
-#app { position: relative; max-width: 720px; margin: 0 auto; padding: clamp(28px, 6vw, 56px) 16px 96px; }
-main > * { margin-block: 0 1.25rem; }
-header { margin-bottom: 2rem; }
-header p { max-width: 58ch; font-size: 1.0625rem; color: var(--muted); }
+#app { max-width: 720px; margin: 0 auto; padding: clamp(32px, 7vw, 76px) 20px 110px; }
+main > * { margin-block: 0 2rem; }
 
-/* The hexagon: a gallery of the library, and a benzene ring. Inline, so it needs no path. */
+header { margin-bottom: 2.5rem; }
+header p { max-width: 54ch; font-size: 1.125rem; color: var(--ink-2); }
+/* The hexagon of the mark: a gallery of the library, and a benzene ring. Inline, so it needs no path. */
 .mark {
   display: inline-block;
-  width: 0.82em;
-  height: 0.82em;
-  margin-right: 0.34em;
-  vertical-align: -0.04em;
-  background: var(--accent);
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.3em;
+  vertical-align: 0.04em;
+  background: var(--ink);
   mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 3 27.3 9.5v13L16 29 4.7 22.5v-13z" fill="none" stroke="%23000" stroke-width="3" stroke-linejoin="round"/></svg>') center / contain no-repeat;
 }
 
-/* ---------- Glass ---------- */
-.card,
-.goal,
-.picker {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--edge);
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .card,
-  .goal,
-  .picker {
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    backdrop-filter: blur(20px) saturate(150%);
-  }
-}
-
-/* ---------- Controls ---------- */
+/* ---------- Controls: a set form, not a toolbar of chips. ---------- */
 button,
 input[type="text"] {
-  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.875rem;
   min-height: 44px;
-  border-radius: var(--radius);
+  border-radius: 2px;
 }
 button {
   min-width: 44px;
   padding: 0 1rem;
   cursor: pointer;
-  color: var(--text);
-  background: var(--panel-solid);
-  border: 1px solid var(--line-strong);
-  box-shadow: inset 0 1px 0 var(--edge);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-2);
 }
-button:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
-button:not(:disabled):active { transform: scale(0.975); }
+button:not(:disabled):hover { border-color: var(--ink); }
+button:not(:disabled):active { transform: translateY(1px); }
 button.primary {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: transparent;
-  font-weight: 650;
-  padding-inline: 1.4rem;
-  box-shadow: 0 1px 2px oklch(0.3 0.1 283 / 0.3), 0 8px 20px -8px var(--accent);
+  color: var(--on-ink);
+  background: var(--ink);
+  border-color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding-inline: 1.5rem;
 }
-button.primary:not(:disabled):hover { color: var(--on-accent); filter: brightness(1.08); }
-button:disabled { cursor: default; opacity: 0.55; }
+button:disabled { cursor: default; opacity: 0.45; }
 input[type="text"] {
   flex: 1;
   min-width: 0;
-  padding: 0 0.8rem;
-  font-family: var(--mono);
-  font-size: 0.9375rem;
-  color: var(--text);
-  background: var(--sunk);
-  border: 1px solid var(--line-strong);
+  padding: 0 0.7rem;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule-2);
 }
-input[type="text"]:focus-visible { border-color: var(--accent); outline-offset: 1px; }
-input::placeholder { color: var(--muted); font-style: italic; }
+input[type="text"]:focus-visible { border-color: var(--ink); outline-offset: 1px; }
+input::placeholder { color: var(--ink-2); }
 
-.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-.controls > .row { margin-bottom: 1.25rem; gap: 0.5rem 0.75rem; }
-.fields { display: grid; gap: 0.75rem 1.5rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.controls > .row { margin-bottom: 1.5rem; }
+.fields { display: grid; gap: 1rem 2rem; }
 @media (min-width: 640px) { .fields { grid-template-columns: 1fr 1fr; } }
-.field label { display: block; font-weight: 620; margin-bottom: 0.35rem; font-size: 0.9375rem; }
-.field .row { flex-wrap: nowrap; gap: 0.5rem; }
-.fields .hint { margin-top: 0.35rem; }
-.message { color: var(--error); margin-top: 0.35rem; font-size: 0.9rem; }
+.field label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.field .row { flex-wrap: nowrap; gap: 0; }
+.field .row button { border-left: 0; }
+.fields .hint { margin-top: 0.4rem; font-size: 0.875rem; }
+.message { margin-top: 0.4rem; font-size: 0.9375rem; color: var(--oxide); }
 
-/* The mode switch: two native radios in one segmented frame. */
-/* No padding on the frame, so each option is itself a 44 px target and the control still
-   stands 46 px tall beside the 44 px primary button. */
+/* The mode switch: two ruled cells, the chosen one set in ink. */
 fieldset {
   display: inline-flex;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--sunk);
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
 }
 legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .radio {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   min-height: 44px;
-  padding: 0 0.75rem;
-  border-radius: 9px;
+  padding: 0 0.85rem;
   cursor: pointer;
   white-space: nowrap;
-  font-size: 0.9375rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
 }
-.radio:has(input:checked) {
-  background: var(--panel-solid);
-  font-weight: 650;
-  box-shadow: 0 1px 2px oklch(0.3 0.05 278 / 0.12);
-}
-.radio input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--accent); }
-fieldset:disabled { opacity: 0.5; }
+.radio + .radio { border-left: 1px solid var(--rule); }
+.radio:has(input:checked) { font-weight: 600; }
+.radio input { width: 0.95rem; height: 0.95rem; margin: 0; accent-color: var(--ink); }
+fieldset:disabled { opacity: 0.45; }
 fieldset:disabled .radio { cursor: default; }
 
-/* Engine status. The progress element is a static track: the app plays no idle animation. */
 .status {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
+  gap: 0.5rem 0.9rem;
   align-items: center;
-  color: var(--muted);
   font-size: 0.9375rem;
+  color: var(--ink-2);
 }
 .status:empty { display: none; }
 .status progress {
   appearance: none;
-  width: 7rem;
-  height: 5px;
+  width: 6rem;
+  height: 3px;
   border: 0;
-  border-radius: 3px;
-  background: var(--line);
+  background: var(--rule);
 }
-.status progress::-webkit-progress-bar { background: var(--line); border-radius: 3px; }
-.status progress::-moz-progress-bar { background: var(--line); }
+.status progress::-webkit-progress-bar { background: var(--rule); }
+.status progress::-moz-progress-bar { background: var(--rule); }
 
-/* ---------- The goal bar ---------- */
+/* ---------- The entry. No card: a catalogue entry is ruled, not boxed. ---------- */
 .goal-slot:empty { display: none; }
 .goal {
-  position: sticky;
-  top: 12px;
-  z-index: 2;
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0.15rem 0.75rem;
+  gap: 0.1rem 1rem;
   align-items: center;
-  padding: 0.7rem 1rem;
-  border-radius: var(--radius);
+  padding: 0.9rem 0;
+  border-block: 1px solid var(--ink);
 }
-.goal h2 { font-size: 0.9375rem; letter-spacing: 0; color: var(--muted); font-weight: 620; }
-.goal p { grid-column: 1; font-size: 0.9375rem; }
+.goal h2 { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; font-weight: 400; color: var(--ink-2); }
+.goal p { grid-column: 1; font-size: 1.0625rem; }
 .goal .row { grid-column: 2; grid-row: 1 / span 2; gap: 0.5rem; }
-.goal[data-state="solved"] { border-color: var(--accent); box-shadow: var(--shadow-panel), inset 0 0 0 1px var(--accent-soft); }
-.goal[data-state="solved"] p { font-weight: 650; color: var(--text); }
-.goal[data-state="solved"] p::before { content: "✓ " / ""; color: var(--accent); }
+.goal[data-state="solved"] p { font-weight: 600; }
+.goal[data-state="solved"] p::before { content: "✓ " / ""; }
 
-/* ---------- The shelf ---------- */
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
-  padding: clamp(14px, 3.5vw, 24px);
-}
-.card:focus-visible { outline-offset: 4px; }
+.card { display: flex; flex-direction: column; gap: 1.75rem; }
+.card:focus-visible { outline-offset: 8px; }
 .body { display: contents; }
-.shelf-head { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; justify-content: space-between; }
+
+/* The accession number heads the entry, set as large as the title it answers to. */
+.shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  justify-content: space-between;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--ink);
+}
 .shelf-head code {
   display: block;
-  margin-top: 0.1rem;
-  font-size: clamp(1.0625rem, 0.82rem + 1.1vw, 1.3125rem);
-  font-weight: 620;
-  letter-spacing: 0.055em;
-  color: var(--text);
+  margin-top: 0.3rem;
+  font-size: clamp(1.1rem, 0.72rem + 1.7vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
-/* The signature movement: a new address resolves one glyph at a time, like a departure board. */
+/* The one movement on the page: a new accession number settles a glyph at a time, like a counter. */
 .shelf-head .glyph { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
-  .shelf-head .glyph.roll { animation: resolve var(--dur-2) var(--ease) both; }
+  .shelf-head .glyph.roll { animation: settle var(--dur-2) var(--ease) both; }
 }
-@keyframes resolve {
-  from { opacity: 0.3; transform: translateY(-0.3em); }
+@keyframes settle {
+  from { opacity: 0.25; transform: translateY(-0.26em); }
   to { opacity: 1; transform: none; }
 }
-.strip-head { display: flex; flex-wrap: wrap; gap: 0 0.75rem; align-items: baseline; margin-bottom: 0.5rem; }
-.smiles code { font-size: 1.0625rem; }
 
-/* ---------- Token tiles, in the strip and in the picker ----------
-   Shape tells the kind, so colour is never the only signal: an atom tile is filled, a branch tile is
-   outlined, a ring tile is round, and a skipped token is dashed. */
+.strip-head { display: flex; flex-wrap: wrap; gap: 0 0.9rem; align-items: baseline; margin-bottom: 0.6rem; }
+.strip-head .hint { font-size: 0.875rem; }
+.smiles .label { margin-bottom: 0.25rem; }
+.smiles code { font-size: 1rem; }
+
+/* ---------- The shelfmark: twenty tokens, set as sorts in a composing stick ---------- */
+.tokens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+@media (min-width: 600px) { .tokens { grid-template-columns: repeat(10, 1fr); } }
 .tile {
   min-width: 0;
-  padding: 4px 3px;
-  line-height: 1.2;
-  border-radius: 8px;
-  border-color: var(--line-strong);
-  background: var(--panel-solid);
+  padding: 5px 3px;
+  line-height: 1.15;
+  border-radius: 2px;
+  border: 1px solid var(--rule-2);
+  background: transparent;
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 0.8rem;
-  font-weight: 620;
-  overflow-wrap: anywhere;
-  box-shadow: none;
+  font-size: 0.75rem;
+  font-weight: 400;
 }
+.tokens .tile { width: 100%; min-height: 50px; }
+/* An atom carries the hue it has in the plate. Carbon and boron are neutral there, so they are here. */
 .tile[data-kind="atom"] {
-  --h: 285;
+  --h: 265;
   --c: 1;
-  background: oklch(var(--tile-bg) calc(0.075 * var(--c)) var(--h));
-  color: oklch(var(--tile-fg) calc(0.19 * var(--c)) var(--h));
-  border-color: oklch(var(--tile-line) calc(0.14 * var(--c)) var(--h));
+  background: oklch(var(--tile-bg) calc(0.055 * var(--c)) var(--h));
+  border-color: oklch(var(--tile-rule) calc(0.1 * var(--c)) var(--h));
+  color: oklch(var(--tile-fg) calc(0.17 * var(--c)) var(--h));
   font-size: 0.9375rem;
+  font-weight: 600;
 }
-.tile[data-el="C"], .tile[data-el="B"] { --c: 0; }   /* carbon and boron are neutral in the drawing too */
+.tile[data-el="C"], .tile[data-el="B"] { --c: 0; }
 .tile[data-el="N"] { --h: 264; }
 .tile[data-el="O"] { --h: 29; }
-.tile[data-el="S"] { --h: 105; }
+.tile[data-el="S"] { --h: 100; }
 .tile[data-el="P"] { --h: 55; }
 .tile[data-el="F"] { --h: 195; }
-.tile[data-el="Cl"] { --h: 142; }
-.tile[data-el="Br"] { --h: 55; --c: 0.45; }
-.tile[data-el="I"] { --h: 305; }
-.tile[data-kind="branch"], .tile[data-kind="ring"] { color: var(--muted); font-size: 0.75rem; }
+.tile[data-el="Cl"] { --h: 148; }
+.tile[data-el="Br"] { --h: 50; --c: 0.5; }
+.tile[data-el="I"] { --h: 310; }
+/* Shape carries the kind, so colour is never the only signal. */
 .tile[data-kind="ring"] { border-radius: 999px; }
- /* The token's name leads its index. It must never break mid-word: "=Branch" is part of the tile's
-    accessible name "[=Branch1]", so the visible text has to stay readable as that word. */
 .tile .kind {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
-  color: var(--text);
+  font-size: 0.6875rem;
+  color: var(--ink-2);
   overflow-wrap: normal;
   word-break: keep-all;
 }
-@media (max-width: 399px) { .tile .kind { font-size: 0.7rem; } }
-.tile[data-kind="nop"] { color: var(--muted); background: transparent; border-color: var(--line); border-style: dashed; font-weight: 400; }
-.tile:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 399px) { .tile .kind { font-size: 0.625rem; } }
+.tile[data-kind="nop"] { border-style: dashed; border-color: var(--rule); color: var(--ink-2); }
+.tile:not(:disabled):hover { border-color: var(--ink); }
 
-.tokens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-@media (min-width: 600px) { .tokens { grid-template-columns: repeat(10, 1fr); } }
-.tokens .tile { width: 100%; min-height: 54px; }
-
-/* ---------- The drawing and the properties ---------- */
-.figure { display: grid; gap: 1.4rem; align-items: start; }
-@media (min-width: 680px) { .figure { grid-template-columns: minmax(0, 280px) 1fr; } }
+/* ---------- The plate: the one framed object, and the only colour on the page ---------- */
+.figure { display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 680px) { .figure { grid-template-columns: minmax(0, 286px) 1fr; } }
 .plate {
   width: 100%;
   max-width: 320px;
   aspect-ratio: 4 / 3;
   margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  /* The drawing answers the colour scheme itself (src/ui/shelf.ts), so the plate is a lit surface,
-     not a white rectangle sitting in a dark page. */
-  padding: 10px;
-  background:
-    radial-gradient(120% 100% at 50% 0%, var(--edge), transparent 60%),
-    var(--sunk);
+  padding: 12px;
+  border: 1px solid var(--rule-2);
   overflow: hidden;
+  /* A graticule, as on a measuring instrument: the specimen is drawn on measured paper. */
+  background:
+    repeating-linear-gradient(to right, var(--grid) 0 1px, transparent 1px 100%) 0 0 / 16px 16px,
+    repeating-linear-gradient(to bottom, var(--grid) 0 1px, transparent 1px 100%) 0 0 / 16px 16px,
+    var(--sheet);
 }
 .plate img { display: block; width: 100%; height: auto; }
 .plate.waiting {
@@ -420,85 +371,71 @@ fieldset:disabled .radio { cursor: default; }
   place-items: center;
   padding: 1.5rem;
   text-align: center;
-  color: var(--muted);
-  font-size: 0.9rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   .plate img { animation: settle var(--dur-2) var(--ease) both; }
 }
-@keyframes settle {
-  from { opacity: 0; transform: scale(0.985); }
-  to { opacity: 1; transform: none; }
-}
 
+/* The register of properties: label, rule, measurement. */
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; table-layout: fixed; }
-th, td { padding: 0.45rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-/* A fixed split keeps the label column from eating the values, which are the point of the table. */
-th { width: 46%; font-weight: 450; color: var(--muted); padding-right: 0.75rem; }
-td { font-weight: 620; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+th, td { padding: 0.45rem 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--rule); }
+th { width: 46%; padding-right: 0.75rem; font-weight: 400; color: var(--ink-2); }
+td { font-family: var(--mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 tr:last-child > * { border-bottom: 0; }
 
-/* On a phone the drawing comes first, so the result of Random is on the first screen.
-   Random and the mode switch share one row, and Copy link sits beside the address. */
+/* On a phone the plate comes first, so the result of a draw is on the first screen. */
 @media (max-width: 599px) {
-  #app { padding-top: 22px; }
-  header { margin-bottom: 1.4rem; }
-  .card { gap: 1.1rem; }
-  .shelf-head code { font-size: 1rem; letter-spacing: 0.03em; }
-  .controls > .row { gap: 0.5rem; }
+  #app { padding-top: 24px; }
+  main > * { margin-bottom: 1.5rem; }
+  header { margin-bottom: 1.5rem; }
+  .controls > .row { margin-bottom: 1.1rem; flex-wrap: nowrap; gap: 0.5rem; }
   .controls .primary { padding-inline: 1rem; }
+  .radio { padding: 0 0.6rem; font-size: 0.75rem; }
+  .fields { gap: 0.75rem; }
+  .card { gap: 1.25rem; }
   .figure { display: contents; }
   .card > *, .body > *, .figure > * { order: 2; }
   .card > .shelf-head { order: 0; }
   .card .plate { order: 1; align-self: center; }
 }
 
-/* A failure reads as a failure: the error card takes the error colour on its whole border, and the
-   engine's failed line, which carries a button, is full-strength text rather than a quiet hint. */
-[data-testid="shelf-error"] { border-color: var(--error); }
-[data-testid="shelf-error"] p { max-width: 58ch; }
-.status:has(button) { color: var(--text); }
-
-/* ---------- Panels ---------- */
-details { border-top: 1px solid var(--line); padding-inline: clamp(14px, 3.5vw, 24px); }
-summary { cursor: pointer; padding-block: 0.85rem; color: var(--text); }
-summary::marker { color: var(--muted); }
-summary h2 { display: inline; margin-left: 0.3rem; }
-details > p { max-width: 65ch; margin-bottom: 0.9rem; color: var(--muted); }
-.challenges { list-style: none; margin: 0 0 1rem; padding: 0; }
+/* ---------- The back matter ---------- */
+details { border-top: 1px solid var(--ink); }
+summary { cursor: pointer; padding-block: 1rem; }
+summary::marker { color: var(--ink-2); }
+summary h2 { display: inline; margin-left: 0.35rem; }
+details > p { max-width: 62ch; margin-bottom: 1rem; color: var(--ink-2); }
+.challenges { list-style: none; margin: 0 0 1.25rem; padding: 0; }
 .challenges li {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0.25rem 1rem;
+  gap: 0.2rem 1.25rem;
   align-items: center;
-  padding: 1rem 0;
-  border-top: 1px solid var(--line);
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--rule);
 }
 .challenges li > :not(button) { grid-column: 1; }
-.challenges button { grid-column: 2; grid-row: 1 / span 3; border-color: var(--line); }
-.challenges p { font-size: 0.9375rem; }
+.challenges button { grid-column: 2; grid-row: 1 / span 3; }
+.challenges p { font-size: 1rem; }
+.challenges .hint { font-family: var(--mono); font-size: 0.75rem; }
 
-/* ---------- The token picker ----------
-   Each group label sits beside its tiles, so all 32 fit one phone screen without scrolling. */
+/* ---------- The picker: a drawer of sorts, pulled out over the page ---------- */
 .picker {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
-  padding: 0 20px 20px;
-  color: var(--text);
-  background: var(--panel-solid);
-  box-shadow: var(--shadow-lift), inset 0 1px 0 var(--edge);
-  scroll-padding-top: 4.5rem;
+  padding: 0 24px 24px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: 0 24px 60px -24px oklch(0.2 0.02 265 / 0.55);
+  scroll-padding-top: 5rem;
 }
-.picker::backdrop { background: oklch(0.14 0.03 280 / 0.52); }
-@supports (backdrop-filter: blur(1px)) {
-  .picker::backdrop { backdrop-filter: blur(3px); }
-}
+.picker::backdrop { background: oklch(0.2 0.02 265 / 0.4); }
 @media (prefers-reduced-motion: no-preference) {
-  .picker[open] { animation: lift var(--dur-2) var(--ease) both; }
-}
-@keyframes lift {
-  from { opacity: 0; transform: translateY(8px) scale(0.99); }
-  to { opacity: 1; transform: none; }
+  .picker[open] { animation: settle var(--dur-2) var(--ease) both; }
 }
 .picker-head {
   position: sticky;
@@ -508,26 +445,25 @@ details > p { max-width: 65ch; margin-bottom: 0.9rem; color: var(--muted); }
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 16px 0 8px;
-  background: var(--panel-solid);
+  padding: 16px 0 10px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
 }
-.picker .group { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 0.5rem; align-items: center; margin-top: 0.55rem; }
-.picker .group h3 { font-size: 0.8125rem; font-weight: 620; color: var(--muted); }
-.picker .tiles { display: flex; flex-wrap: wrap; gap: 6px; }
-.picker .tile { min-width: 3.25rem; padding-inline: 0.5rem; }
-.picker .tile[aria-current="true"] { box-shadow: 0 0 0 2px var(--panel-solid), 0 0 0 4px var(--accent); }
+.picker .group { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 0.7rem; align-items: center; padding: 0.3rem 0; }
+.picker .group h3 { font-family: var(--mono); font-size: 0.75rem; font-weight: 400; letter-spacing: 0.06em; color: var(--ink-2); }
+.picker .tiles { display: flex; flex-wrap: wrap; gap: 5px; }
+.picker .tile { min-width: 3.3rem; min-height: 44px; padding-inline: 0.5rem; }
+.picker .tile[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* ---------- Motion system ----------
-   Everything that moves does so with the same two durations and the same curve, and only on
-   transform and opacity. Nothing moves at all when the visitor asks for less motion. */
+/* ---------- Motion: one system, and none of it under reduced motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   button,
   .tile,
   input[type="text"],
-  .radio {
+  a {
     transition: transform var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
       border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease),
-      box-shadow var(--dur-1) var(--ease), filter var(--dur-1) var(--ease);
+      text-decoration-thickness var(--dur-1) var(--ease);
   }
 }
 

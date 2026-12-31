@@ -85,4 +85,13 @@ It publishes on each push to `main`. Pages was turned on once under Settings, Pa
 
 ## Licence
 
-The app code: MIT (default of PRD question Q-1, until the owner decides). RDKit: BSD 3-Clause, `public/licenses/RDKit-LICENSE.txt`. The decoder is derived from selfies: Apache License 2.0, `public/licenses/selfies-LICENSE.txt`.
+The app code: MIT (default of PRD question Q-1, until the owner decides).
+
+| Part | Licence | Text |
+| --- | --- | --- |
+| RDKit | BSD 3-Clause | `public/licenses/RDKit-LICENSE.txt` |
+| selfies, which the decoder derives from | Apache 2.0 | `public/licenses/selfies-LICENSE.txt` |
+| EB Garamond | SIL OFL 1.1 | `public/licenses/EBGaramond-OFL.txt` |
+| IBM Plex Mono | SIL OFL 1.1 | `public/licenses/IBMPlexMono-OFL.txt` |
+
+Both typefaces are self-hosted from `src/fonts/`, so the page fetches nothing from a third party.

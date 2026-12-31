@@ -133,6 +133,28 @@ Measured after the redesign: axe-core finds 0 violations across the same 14 stat
 
 Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
 
+### The second redesign: a printed chemical register
+
+The owner judged the first redesign generic, and it was. Measured against the common marks of a machine-made page, it had four of them: a drifting violet glow behind the hero, glass panels, a card around every region, and a violet accent. The look came from a palette, not from the product.
+
+The rebuild starts from the product's own words. Chemical Babel calls its entries *shelves* and their keys *addresses*, and calls itself a *library*, so the page is built as a printed chemical register: an accession number, a plate, and a register of measured properties. `DESIGN.md` holds the rules. What changed:
+
+- **No colour of its own.** Ink on paper, with one red reserved for a correction. Every colour on the page now comes from the chemistry, which the atom tiles already encoded. The violet is gone.
+- **No cards and no glass.** A catalogue entry is ruled, not boxed. The plate is the only framed object, which makes the specimen the hero.
+- **No moving background.** A printed page does not drift. The drifting lights were the most generic thing in the old design; the paper now has fibre and nothing else.
+- **Two typefaces**, splitting the page by who wrote what: EB Garamond for human prose, IBM Plex Mono for everything a machine produced, which is the address, the tokens, the SMILES, every measured value and every field label.
+- **A graticule in the plate**, so a specimen sits on measured paper. This is the one modern graft on an otherwise classical structure.
+
+### Typefaces, and the system font rule
+
+Start here section 4 says "System font stack". The owner asked for an original interface, and a system stack resolves to the few faces every other page already uses. The page now self-hosts EB Garamond (variable, 400 to 700) and IBM Plex Mono (400 and 600), both SIL OFL, both latin-subset woff2, 74 KB in all. Their licences ship in `public/licenses/`.
+
+Self-hosting keeps the Start here privacy rule intact: the page still fetches nothing from a third party, and the policy did not change.
+
+The font swap cost a measured regression. A Lighthouse run gave Cumulative Layout Shift 0.373 and Performance 82, because a browser only finds a font named in a stylesheet after it has parsed that stylesheet, and the text reflows when the font lands. A build plugin now writes a preload for each emitted woff2 into the page, carrying the configured base so a project site under `/<repo>/` asks for the right path. Three runs after the fix: Performance 100, Cumulative Layout Shift 0.024, Largest Contentful Paint 1.3 s.
+
+Checked in Firefox, WebKit and Chromium, in both schemes: both faces load and are the ones actually used, the three preloads are present, the graticule resolves, the element tiles compute to identical colours, and no engine logs an error or a failed request.
+
 ### The design critique
 
 A designer reviewed the redesign with fresh eyes, from screenshots at three widths in both schemes. Nine findings were applied:
@@ -176,6 +198,7 @@ No console error and no failed request in any engine.
   Checked against the live URL, not only against a green workflow: the engine started from the 7.4 MB `.wasm`, which GitHub Pages serves as `application/wasm`; the paracetamol shelf gave every value of the section 11 property vectors; search found aspirin; a token change rewrote the molecule; challenge c2 read "Solved with 5 tokens. Par: 5."; `og:image` had been rewritten to its absolute URL; and the browser logged no error and no failed request. GitHub Pages sends no custom headers, so the Content-Security-Policy came from the `<meta>` element the build injects, and the engine still ran under it.
 
   Turning Pages on cannot be automated, and this was tested rather than assumed. `configure-pages` takes an `enablement` option; with it, the run answered `Create Pages site failed: Resource not accessible by integration`. The token that Actions gives a workflow may deploy to a Pages site that exists, but may not create one, which is also why the deploy needs no API key. The option is out of the workflow again, so a run before Pages is on fails with the plainer `Get Pages site failed: Not Found`.
+- The two typefaces are SIL OFL and their licence texts ship in `public/licenses/`, which is what the licence asks for. The About panel does not name them, because PRD section 5 fixes that copy word for word. Say so if you would rather it did.
 - T-19: a check on a real Safari device (iPhone or Mac) is still useful. Playwright WebKit passed.
 - USER-TEST 1 to 4 need test users. The deployed URL is ready for them.
 - T-17: a manual screen-reader pass of flow F-1 is still useful. axe-core reports no violation and Lighthouse Accessibility is 100.
