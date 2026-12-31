@@ -133,6 +133,20 @@ Measured after the redesign: axe-core finds 0 violations across the same 14 stat
 
 Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
 
+### The links, and the two that were refused
+
+The owner reported that the molecules the app draws are usually not in PubChem. That is right and it is structural: the library holds every string of 20 tokens, so almost every shelf is a molecule nobody has made. One database link was never going to be enough.
+
+Candidates were checked in a browser against three molecules: paracetamol, an invented structure (`B[PH](=S)c1cc(O)ccc1NC(C)=O`), and acetonitrile for its triple bond.
+
+- **MolView** (`?q=<SMILES>`) renders the invented molecule in 2D and 3D exactly as it renders paracetamol. It is the one destination that answers for every shelf, so it leads.
+- **CDK Depict** returns a real SVG for all four test molecules, the triple bond and a stereo slash included.
+- **PubChem** stays. Its host answered this container with a 503 and a captcha, which is an address-reputation matter rather than a fault of the link, so the link is unchanged and unverified from here.
+- **ChemSpider is out.** It has no search a link can address at all. Every documented form loads an empty search page and drops the query, which lives only in a client-side store.
+- **ChEMBL is out,** and this one matters. Asked for the invented molecule, it reported 1,492 compounds, 705 targets and 39,000 assays, and offered an unrelated hydrazide as the top hit. It matches the InChIKey as text. A page that answers a molecule that does not exist with 1,492 confident hits is the exact failure this app exists to avoid.
+
+One claim from that research was wrong and the check caught it: percent-encoding was reported to fix a triple bond, and a first run showed `?q=CC%23N` landing on MolView's default page. A second run with a longer wait showed the title settling to `CC#N`, so the first reading was a race against the page, not a fault. Encoding is correct; the raw form truncates `CC#N` to `CC` and draws ethane in silence. An end-to-end test now pins the encoded form on `B#B`.
+
 ### The scrolling, and what it actually was
 
 The owner said they had to scroll on every draw to reach the other buttons. Measured at four window sizes, the page was **1616 px tall at 1280, 1440, 1512 and 1920 px wide**: identical, because a 720 px column ignores the width it is given. The plate ended at 999 px and the register at 1163 px, so on a 1920 x 980 desktop neither was on screen.

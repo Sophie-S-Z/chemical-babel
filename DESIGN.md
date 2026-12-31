@@ -69,6 +69,20 @@ Both read numbers the page already shows, so neither adds a claim. A figure that
 - **Rule-of-five bars.** Four rows of the register carry a bar of how much of its Lipinski limit the value uses, with the limits of `druglike.ts` exactly: weight 500, cLogP 5, donors 5, acceptors 10. The bar takes the place of the row's own rule, so it costs no height. Over the limit the fill takes the red ink. The row states the number, the Rule of five row states the verdict, and a caption says what the bars are, so a reader who cannot see them loses nothing.
 - **Composition.** A stacked bar of the atoms, in the hues of the plate, with the counts listed under it. Counting atoms needs no engine, so this figure draws before the drawing does. The list is the data and the bar is marked `aria-hidden`, so a screen reader reads "C 8, N 1, O 2" once.
 
+## Where a reader can take a molecule
+
+Almost every shelf of the library is a molecule nobody has made, so a database link misses most of the time. The owner reported exactly that. Three destinations, and a line that says which is which:
+
+| Link | Works for | Carries |
+| --- | --- | --- |
+| **MolView** | **Every shelf**, known or not | The canonical SMILES. A 2D sketch and a live 3D model. |
+| **PubChem** | A molecule a chemist has made | The InChIKey. |
+| **CDK Depict** | **Every shelf** | The canonical SMILES. A publication-quality vector drawing. |
+
+Two were tested and deliberately left out. **ChemSpider** has no search that a link can address: its query lives in a client-side store, so every URL form loads an empty form. **ChEMBL** answers a molecule that does not exist with about 1,500 confident-looking hits, because it matches the InChIKey as text. That is the one thing this app must never do.
+
+Every SMILES goes through `encodeURIComponent`. A raw `#` from a triple bond ends the URL, and the far end then draws a different, smaller molecule without saying so. An end-to-end test pins this on `B#B`, the shelf of the all-zero address.
+
 ## The drawing
 
 RDKit fits a molecule to its canvas, so a three-atom ring came out as large as a thirteen-atom one. `src/chem.ts` fixes the bond length at 48, so a small molecule looks small and two shelves can be compared. A molecule too big for the canvas still shrinks to fit.

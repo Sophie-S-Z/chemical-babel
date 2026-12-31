@@ -15,6 +15,7 @@ export const COPY = {
   emptyShelf: 'This shelf is empty. Its string has no atom token. The library has 672,749,994,932,560,009,201 empty shelves.',
   tokensHint: 'Press a token to change it.',
   limitNote: 'A bar shows how much of its rule-of-five limit a value uses.',
+  linksNote: 'MolView and CDK Depict draw any molecule of the library. PubChem has an entry only if a chemist has made this molecule.',
   drawingWaits: 'The drawing and the properties need the chemistry engine.',
   validNote: 'Each atom on this shelf obeys the bond limits of the library. This does not mean that the molecule is stable or that a chemist can make it.',
   engineLoading: 'Loading the chemistry engine (2.4 MB).',

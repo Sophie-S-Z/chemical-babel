@@ -293,6 +293,9 @@ fieldset:disabled .radio { cursor: default; }
 .card { display: flex; flex-direction: column; gap: 1.5rem; }
 .card:focus-visible { outline-offset: 8px; }
 .after { display: grid; gap: 0.9rem; }
+.links { display: grid; gap: 0.2rem; }
+.link-row { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.links .hint { font-size: 0.875rem; }
 .after:empty { display: none; }
 
 /* The accession number heads the entry, set as large as the title it answers to. */

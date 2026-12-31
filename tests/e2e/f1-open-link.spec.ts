@@ -122,6 +122,35 @@ test.describe("FR-3 an invalid address in the URL", () => {
   }
 });
 
+test("the three lookup links carry the right molecule, with the SMILES encoded", async ({ page }) => {
+  await gotoAddress(page, ADDR.paracetamol);
+  await waitForEngine(page);
+
+  // Each destination gets the canonical SMILES or the InChIKey of this shelf, and opens safely.
+  await expect(page.getByTestId("molview-link")).toHaveAttribute(
+    "href",
+    "https://molview.org/?q=CC(%3DO)Nc1ccc(O)cc1",
+  );
+  await expect(page.getByTestId("depict-link")).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.simolecule\.com\/cdkdepict\/depict\/cow\/svg\?smi=CC\(%3DO\)Nc1ccc\(O\)cc1&/,
+  );
+  for (const id of ["molview-link", "pubchem-link", "depict-link"]) {
+    await expect(page.getByTestId(id)).toHaveAttribute("target", "_blank");
+    await expect(page.getByTestId(id)).toHaveAttribute("rel", /noopener/);
+    await expect(page.getByTestId(id)).toHaveAttribute("rel", /noreferrer/);
+  }
+
+  // A raw '#' ends a URL, and the far end would then draw a different, smaller molecule in silence.
+  // B#B is the shelf of the all-zero address, so this pins the encoding on a real triple bond.
+  await gotoAddress(page, "00000000000000000000");
+  await expect(page.getByTestId("smiles")).toHaveText("B#B");
+  await expect(page.getByTestId("molview-link")).toHaveAttribute(
+    "href",
+    "https://molview.org/?q=B%23B",
+  );
+});
+
 test("FR-6 the empty shelf shows the tokens and the empty copy", async ({ page }) => {
   await gotoAddress(page, ADDR.empty);
 

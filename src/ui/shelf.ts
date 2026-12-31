@@ -27,6 +27,32 @@ const themed = (svg: string): string =>
      .replaceAll('#000000', 'var(--k)')             // the carbon skeleton and its labels
      .replace('<!-- END OF HEADER -->', '<!-- END OF HEADER -->' + THEME_SVG);
 
+// Where a reader can take a molecule. Most shelves of the library exist nowhere, so a database link
+// misses most of the time: MolView and CDK Depict draw any structure from its SMILES, so they answer
+// for every shelf, and the note beside them says which is which.
+// ChemSpider and ChEMBL were tested and left out. ChemSpider has no search a link can address at all.
+// ChEMBL answers a molecule that does not exist with about 1,500 confident-looking hits, which is the
+// one thing this app must never do. Every SMILES goes through encodeURIComponent: a raw '#' from a
+// triple bond ends the URL, and the far end then draws a different, smaller molecule without saying so.
+const DESTINATIONS: { name: string; testid: string; href: (d: Desc) => string }[] = [
+  {
+    name: 'MolView',
+    testid: 'molview-link',
+    href: (d) => 'https://molview.org/?q=' + encodeURIComponent(d.canonical),
+  },
+  {
+    name: 'PubChem',
+    testid: 'pubchem-link',
+    href: (d) => 'https://pubchem.ncbi.nlm.nih.gov/#query=' + d.inchikey,
+  },
+  {
+    name: 'CDK Depict',
+    testid: 'depict-link',
+    href: (d) => 'https://www.simolecule.com/cdkdepict/depict/cow/svg?smi='
+      + encodeURIComponent(d.canonical) + '&w=-1&h=-1&abbr=on&zoom=1.6',
+  },
+];
+
 export function createShelf(strip: HTMLOListElement): Shelf {
   const address = h('code', { 'data-testid': 'address' });
   // Only the characters that changed animate, so a shared link opens calmly and a draw reads as a roll.
@@ -129,13 +155,14 @@ export function createShelf(strip: HTMLOListElement): Shelf {
       blobUrl = URL.createObjectURL(new Blob([themed(desc.svg)], { type: 'image/svg+xml' }));
       drawing.src = blobUrl;
       drawing.alt = '2D drawing of ' + desc.canonical;
-      const link = h('a', {
-        href: 'https://pubchem.ncbi.nlm.nih.gov/#query=' + desc.inchikey,
-        rel: 'noopener noreferrer', target: '_blank', 'data-testid': 'pubchem-link',
-      }, 'Look for this molecule in PubChem');
+      const links = h('div', { class: 'links' },
+        h('span', { class: 'label' }, 'Look this molecule up'),
+        h('p', { class: 'link-row' }, ...DESTINATIONS.map((t) =>
+          h('a', { href: t.href(desc), rel: 'noopener noreferrer', target: '_blank', 'data-testid': t.testid }, t.name))),
+        h('p', { class: 'hint' }, COPY.linksNote));
       specimen.replaceChildren(plate, composition(atoms));
       record.replaceChildren(props(desc), h('p', { class: 'hint' }, COPY.limitNote));
-      after.replaceChildren(h('p', {}, link), note);
+      after.replaceChildren(links, note);
     },
     showError() {
       fill(error);
