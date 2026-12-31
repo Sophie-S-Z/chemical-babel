@@ -4,6 +4,15 @@ A static web app that gives one address to each string of 20 SELFIES tokens: 32^
 
 The specification is the PRD "Chemical Babel" plus the shared "Start here" tab. `DECISIONS.md` records each check and each decision. `DESIGN.md` gives the visual rules. `IDEAS.md` holds ideas outside the PRD.
 
+## What a shelf gives you
+
+- The address, the 20 tokens, and the SMILES. Press a token to change it and the address follows.
+- A 2D drawing on a measured field, and a register of the computed properties. Four of those rows carry a bar of how much of its rule-of-five limit the value uses. A stacked bar gives the atoms.
+- **Copy** the SMILES, **Copy link** to share the shelf, and **Download the drawing** as an SVG named for its shelf.
+- Three places to take the molecule. **MolView** and **CDK Depict** draw any shelf of the library. **PubChem** has an entry only if a chemist has made that molecule, which for this library is rare.
+- Six challenges, with par, your best, and a tally of how many you have solved.
+- The whole record prints as one sheet.
+
 ## Requirements
 
 - Node.js 22 or later, npm.
@@ -32,7 +41,7 @@ npm run test:e2e
 ```
 
 - `npm test` runs the Vitest unit tests: the core vectors, the 47 read vectors, the 2,000 decoder rows, the 35 search vectors, the property vectors, and 10,000 Drug-like draws. It takes about 40 seconds.
-- `npm run test:e2e` builds the app, starts `vite preview` on port 4173, and runs 77 Playwright tests in Chromium. On a new machine, run `npx playwright install chromium` first.
+- `npm run test:e2e` builds the app, starts `vite preview` on port 4173, and runs 81 Playwright tests in Chromium. On a new machine, run `npx playwright install chromium` first.
 - Stop any running `vite preview` first. Outside CI, Playwright reuses a server that is already on port 4173, so a stale one would serve an old build.
 
 To make the decoder fixture again:

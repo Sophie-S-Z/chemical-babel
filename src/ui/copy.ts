@@ -47,6 +47,6 @@ export const COPY = {
   label: {
     random: 'Random', loading: 'Loading', find: 'Find', go: 'Go', copyLink: 'Copy link', linkCopied: 'Link copied',
     start: 'Start', close: 'Close', tryAgain: 'Try again', reload: 'Reload',
-    copy: 'Copy', copied: 'Copied', download: 'Download the drawing',
+    copy: 'Copy', copied: 'Copied', copyFailed: 'Copy failed', download: 'Download the drawing',
   },
 };

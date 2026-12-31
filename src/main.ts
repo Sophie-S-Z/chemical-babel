@@ -238,12 +238,14 @@ function onClose(): void {
 // One copy routine for both buttons: write the text, say so on the button, put the label back.
 const copyTimers = new WeakMap<HTMLButtonElement, number>();
 async function copyTo(button: HTMLButtonElement, text: string, done: string, label: string): Promise<void> {
+  // A page served over plain http has no clipboard. Saying so beats a button that does nothing.
+  let said = done;
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    return;
+    said = COPY.label.copyFailed;
   }
-  button.textContent = done;
+  button.textContent = said;
   clearTimeout(copyTimers.get(button));
   copyTimers.set(button, window.setTimeout(() => { button.textContent = label; }, 2000));
 }
