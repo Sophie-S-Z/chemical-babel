@@ -148,6 +148,8 @@ function render(fromRandom = false): void {
 
 // The goal bar. solved is the result of the goal test of c2 to c6 for the current shelf.
 function showGoal(solved = false): void {
+  // The panel marks the running challenge, so opening it says where the visitor already is.
+  panel.showActive(c1 ? 'c1' : challenge);
   if (c1) {
     const text = c1.state === 'open' ? COPY.c1Open(c1.n) : c1.state === 'solved' ? COPY.c1Solved(c1.n) : COPY.goalFailed;
     goal.show({ name: byId('c1').name, text, state: c1.state });
@@ -233,23 +235,27 @@ function onClose(): void {
   controls.random.focus();                   // the focused Close button is now hidden
 }
 
-let copyTimer = 0;
-async function onCopy(): Promise<void> {
+// One copy routine for both buttons: write the text, say so on the button, put the label back.
+const copyTimers = new WeakMap<HTMLButtonElement, number>();
+async function copyTo(button: HTMLButtonElement, text: string, done: string, label: string): Promise<void> {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(text);
   } catch {
     return;
   }
-  view.copyLink.textContent = COPY.label.linkCopied;
-  clearTimeout(copyTimer);
-  copyTimer = window.setTimeout(() => { view.copyLink.textContent = COPY.label.copyLink; }, 2000);
+  button.textContent = done;
+  clearTimeout(copyTimers.get(button));
+  copyTimers.set(button, window.setTimeout(() => { button.textContent = label; }, 2000));
 }
 
 controls.random.addEventListener('click', () => void onRandom(controls.random));
 view.errorRandom.addEventListener('click', () => void onRandom(view.errorRandom));
 controls.searchButton.addEventListener('click', () => void onFind());
 controls.goButton.addEventListener('click', onGo);
-view.copyLink.addEventListener('click', () => void onCopy());
+view.copyLink.addEventListener('click', () =>
+  void copyTo(view.copyLink, location.href, COPY.label.linkCopied, COPY.label.copyLink));
+view.copySmiles.addEventListener('click', () =>
+  void copyTo(view.copySmiles, view.smilesText(), COPY.label.copied, COPY.label.copy));
 controls.mode.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value as Mode;
   saveMode(mode);

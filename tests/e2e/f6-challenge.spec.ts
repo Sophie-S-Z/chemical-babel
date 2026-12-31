@@ -46,6 +46,26 @@ test.describe("FR-13 the Challenges panel", () => {
     await expect(challengeRow(page, CHALLENGE_NAME.c2)).toContainText("Par: 5.");
     await expect(challengeRow(page, CHALLENGE_NAME.c6)).toContainText("Par: 17.");
   });
+
+  test("the tally counts solved challenges and the running one is marked", async ({
+    page,
+  }) => {
+    await gotoAddress(page, ADDR.paracetamol);
+    await openChallenges(page);
+    await expect(page.getByTestId("challenge-tally")).toHaveText("0 of 6 solved");
+
+    // c2 asks for a ring, and paracetamol has one, so starting it solves it at once.
+    await startChallenge(page, CHALLENGE_NAME.c2);
+    await gotoAddress(page, ADDR.paracetamol, "&c=c2");
+    await waitForEngine(page);
+    await openChallenges(page);
+
+    await expect(page.getByTestId("challenge-tally")).toHaveText("1 of 6 solved");
+    const row = challengeRow(page, CHALLENGE_NAME.c2);
+    await expect(row).toContainText("Running.");
+    await expect(row).toHaveAttribute("data-solved", "");
+    await expect(challengeRow(page, CHALLENGE_NAME.c3)).not.toContainText("Running.");
+  });
 });
 
 test.describe("FR-13 challenges c2 to c6", () => {

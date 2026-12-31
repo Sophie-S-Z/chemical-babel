@@ -13,6 +13,8 @@ export interface Shelf {
   card: HTMLElement;
   errorRandom: HTMLButtonElement;
   copyLink: HTMLButtonElement;
+  copySmiles: HTMLButtonElement;
+  smilesText(): string;
   showText(address: string, smiles: string, heavyAtoms: number): void;
   showBody(smiles: string, desc: Desc | null, waiting: boolean, atoms: Atom[]): void;
   showError(): void;
@@ -69,7 +71,10 @@ export function createShelf(strip: HTMLOListElement): Shelf {
   };
   const copyLink = h('button', { type: 'button', 'data-testid': 'copy-link' }, COPY.label.copyLink);
   const smilesCode = h('code', { 'data-testid': 'smiles' });
-  const smilesLine = h('p', { class: 'smiles' }, h('span', { class: 'label' }, 'SMILES'), smilesCode);
+  // The string is the thing a reader takes to another tool, so it gets its own copy button.
+  const copySmiles = h('button', { type: 'button', 'data-testid': 'copy-smiles' }, COPY.label.copy);
+  const smilesLine = h('div', { class: 'smiles' },
+    h('p', { class: 'smiles-head' }, h('span', { class: 'label' }, 'SMILES'), copySmiles), smilesCode);
   const summary = h('p', { class: 'visually-hidden', 'aria-live': 'polite', 'data-testid': 'shelf-summary' });
   const drawing = h('img', { width: '320', height: '240', 'data-testid': 'drawing', alt: '' });
   const plate = h('div', { class: 'plate' }, drawing);
@@ -78,6 +83,9 @@ export function createShelf(strip: HTMLOListElement): Shelf {
   // The columns of the entry. The strip and the SMILES hold whatever the engine does, so they live in
   // the card itself; showBody fills the specimen, the register and the matter after them.
   const specimen = h('div', { class: 'specimen' });
+  // The drawing is already an SVG in this page, so the download costs one attribute and no request.
+  const download = h('a', { class: 'download', download: '', 'data-testid': 'download-svg' }, COPY.label.download);
+  let current = '';
   const record = h('div', { class: 'record' });
   const after = h('div', { class: 'after' });
   const stripArea = h('div', { class: 'strip-area' },
@@ -124,9 +132,11 @@ export function createShelf(strip: HTMLOListElement): Shelf {
   };
 
   return {
-    root: h('div', {}, slot, summary), card, errorRandom, copyLink,
+    root: h('div', {}, slot, summary), card, errorRandom, copyLink, copySmiles,
+    smilesText: () => smilesCode.textContent ?? '',
     showText(a, smiles, heavyAtoms) {
       fill(card);
+      current = a;
       setAddress(a);
       smilesCode.textContent = smiles;
       smilesLine.hidden = smiles === '';
@@ -160,7 +170,9 @@ export function createShelf(strip: HTMLOListElement): Shelf {
         h('p', { class: 'link-row' }, ...DESTINATIONS.map((t) =>
           h('a', { href: t.href(desc), rel: 'noopener noreferrer', target: '_blank', 'data-testid': t.testid }, t.name))),
         h('p', { class: 'hint' }, COPY.linksNote));
-      specimen.replaceChildren(plate, composition(atoms));
+      download.href = blobUrl;
+      download.setAttribute('download', `chemical-babel-${current}.svg`);
+      specimen.replaceChildren(plate, download, composition(atoms));
       record.replaceChildren(props(desc), h('p', { class: 'hint' }, COPY.limitNote));
       after.replaceChildren(links, note);
     },

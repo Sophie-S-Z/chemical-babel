@@ -121,6 +121,23 @@ One system: two durations (120 ms, 200 ms), one curve, and only `transform` and 
 
 The spec says the goal bar is "shown only when a challenge is active" and that `shelf-error` "replaces the shelf card". Both are literal: each leaves the DOM when it does not apply. `shelf-summary`, the live region, stays, so a screen reader keeps announcing into the same region.
 
+## The back matter
+
+Both panels are sections of the catalogue, each opened by one rule and a heading. The disclosure mark is a `+` that becomes a `\u2212`, because the browser's own triangle is the one mark on the page that was not ours.
+
+- **Challenges** carries a tally beside its heading, so a shut panel still reports progress. Each row is a numbered entry: the number, the name, the goal, then par and best as a small register, with Start at the right. A solved row takes a check mark beside its best score. The running one takes the ink rule, a bold number and the word "Running.", because a coloured side stripe would be the same decorative trick refused for the failed shelf and would carry the state in colour alone.
+- **About and limits** sets its prose in two columns from 1080 px, as the back matter of a catalogue does, and ends with a register of the four licences the app ships.
+
+## Taking a molecule away
+
+- **Copy** on the SMILES line copies the string the page shows.
+- **Download the drawing** saves the SVG already on the page, named for its shelf. It costs no request, and the file carries its own colour-scheme rule, so it answers a dark reader on its own.
+- **Look this molecule up** holds the three outbound destinations.
+
+## Printing
+
+The concept is a printed register, so a shelf prints as one sheet. The controls, the status line, the goal bar and the page actions drop out, the grain goes, the colours go to black on white, and the entry sets in one column with the specimen, the strip and the register each kept whole.
+
 ## Craft floor
 
 - Every control is 44 px or taller; links get the same hit area from padding.

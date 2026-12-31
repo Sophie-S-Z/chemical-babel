@@ -109,7 +109,8 @@ body::after {
 p { margin: 0; }
 code { font-family: var(--mono); overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; padding-block: 0.7rem; }
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.link-row a, .licences a { display: inline-block; padding-block: 0.8rem; }
 a:hover { text-decoration-thickness: 2px; }
 
 h1, h2, h3 { font-weight: 600; text-wrap: balance; }
@@ -344,8 +345,7 @@ fieldset:disabled .radio { cursor: default; }
 
 .strip-head { display: flex; flex-wrap: wrap; gap: 0 0.9rem; align-items: baseline; margin-bottom: 0.6rem; }
 .strip-head .hint { font-size: 0.875rem; }
-.smiles .label { margin-bottom: 0.25rem; }
-.smiles code { font-size: 1rem; }
+.smiles code { display: block; font-size: 1rem; }
 
 /* ---------- The shelfmark: twenty tokens, set as sorts in a composing stick ---------- */
 .tokens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
@@ -399,6 +399,9 @@ fieldset:disabled .radio { cursor: default; }
 .specimen, .strip-area, .record { min-width: 0; }
 .specimen { display: grid; gap: 1.1rem; align-content: start; }
 .strip-area > .smiles { margin-top: 1.1rem; }
+.smiles-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; }
+.smiles-head button { min-height: 32px; padding: 0 0.6rem; font-size: 0.75rem; }
+.download { justify-self: start; font-size: 0.875rem; }
 /* The strip is a line of sorts in a composing stick. It does not need the full width of a wide page. */
 .tokens { max-width: 760px; }
 @media (min-width: 880px) {
@@ -477,25 +480,82 @@ tr[data-limit] td { position: relative; }
   .plate { margin-inline: auto; }
 }
 
-/* ---------- The back matter ---------- */
+/* ---------- The back matter: two sections of a catalogue, each one rule and a heading ---------- */
 details { border-top: 1px solid var(--ink); }
-summary { cursor: pointer; padding-block: 1rem; }
-summary::marker { color: var(--ink-2); }
-summary h2 { display: inline; margin-left: 0.35rem; }
-details > p { max-width: 62ch; margin-bottom: 1rem; color: var(--ink-2); }
-.challenges { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+/* A plus that becomes a minus. The default triangle is the one mark on the page that is not ours. */
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  cursor: pointer;
+  padding-block: 1rem;
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before {
+  content: "+";
+  font-family: var(--mono);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--ink-2);
+}
+details[open] > summary::before { content: "\2212"; }
+summary:hover::before { color: var(--ink); }
+summary h2 { margin: 0; }
+/* The tally sits to the right of the heading, so a shut panel still reports progress. */
+.tally {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+details > p, .prose p { max-width: 62ch; margin-bottom: 1rem; color: var(--ink-2); }
+/* The back matter sets in two columns on a wide page, as the back matter of a catalogue does. It keeps
+   the measure readable and halves the height, so the licences are not a scroll away from the prose. */
+@media (min-width: 1080px) {
+  .prose { columns: 2; column-gap: 3.5rem; }
+  .prose p { max-width: none; break-inside: avoid; }
+}
+
+.challenges { list-style: none; margin: 0 0 1.5rem; padding: 0; }
 .challenges li {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.2rem 1.25rem;
-  align-items: center;
-  padding: 1.1rem 0;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: 0.15rem 1.25rem;
+  align-items: baseline;
+  padding: 1rem 0;
   border-top: 1px solid var(--rule);
 }
-.challenges li > :not(button) { grid-column: 1; }
-.challenges button { grid-column: 2; grid-row: 1 / span 3; }
-.challenges p { font-size: 1rem; }
-.challenges .hint { font-family: var(--mono); font-size: 0.75rem; }
+.challenges li > :not(.c-no):not(button) { grid-column: 2; }
+.c-no {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.challenges button { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
+.challenges h3 { font-size: 1.0625rem; }
+.challenges .c-goal { font-size: 1rem; color: var(--ink-2); }
+.c-score { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.3rem; font-family: var(--mono); font-size: 0.75rem; }
+/* The score already says it in words, so the mark is decoration and the rule marks the running one. */
+.challenges li[data-solved] .c-best::before { content: "\2713\00a0"; }
+.challenges li[data-solved] .c-best { color: var(--ink); font-weight: 600; }
+/* The running challenge takes the ink rule and says so in a word. A coloured side stripe would be the
+   same decorative trick I refused for the failed shelf, and it would carry the state in colour alone. */
+.challenges li[data-active] { border-top-color: var(--ink); }
+.challenges li[data-active] .c-no { font-weight: 600; color: var(--ink); }
+.c-state:not(:empty) { font-weight: 600; color: var(--ink); }
+
+/* The licences of the parts this app is built from. */
+.licences { display: grid; gap: 0.3rem; margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+/* The row gap clears the 44 px hit area of each link, so two licence links never overlap. */
+.licences dl { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 1.45rem 1.25rem; margin: 0.4rem 0 0; font-size: 0.9375rem; align-items: baseline; }
+.licences dt { color: var(--ink-2); }
+.licences dd { margin: 0; }
+.licences a { font-size: 0.9375rem; }
 
 /* ---------- The picker: a drawer of sorts, pulled out over the page ---------- */
 .picker {
@@ -541,6 +601,24 @@ details > p { max-width: 62ch; margin-bottom: 1rem; color: var(--ink-2); }
       border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease),
       text-decoration-thickness var(--dur-1) var(--ease);
   }
+}
+
+@media print {
+  /* The controls, the status line and the goal bar are for the screen. The record is the sheet. */
+  .controls, .goal-slot, .status, .picker, .download, .links, [data-testid="copy-link"], [data-testid="copy-smiles"] { display: none !important; }
+  :root { --paper: #fff; --sheet: #fff; --ink: #000; --ink-2: #333; --rule: #bbb; --rule-2: #888; --grid: #eee; }
+  body { background: #fff; font-size: 11pt; }
+  body::after { display: none; }                  /* no paper grain on paper */
+  #app { max-width: none; padding: 0; }
+  header { margin-bottom: 1.5rem; }
+  h1 { font-size: 22pt; }
+  /* One column: a sheet is narrower than a wide window, and the register must not split. */
+  .entry { display: block; }
+  .specimen, .strip-area, .record { break-inside: avoid; margin-bottom: 1rem; }
+  .plate { max-width: 90mm; }
+  details { break-inside: avoid; }
+  summary::before { content: ""; }
+  a { text-decoration: none; }
 }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -133,6 +133,21 @@ Measured after the redesign: axe-core finds 0 violations across the same 14 stat
 
 Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
 
+### The panels, and two things that were added and one that was refused
+
+The owner asked for the Challenges and About panels to be brought up to the rest of the page, and for anything else worth doing.
+
+- **Challenges** became a numbered register with a tally in its summary, a check mark on a solved row, and the word "Running." on the active one. The first attempt marked the running row with a coloured left border. That is on the owner's own list of generic marks, and I had already refused the same device for the failed shelf earlier in this project, so it went. The row now takes the ink rule and says the state in a word, which also stops the state being carried by colour alone.
+- **About** sets its prose in two columns from 1080 px and ends with a register of all four licences. The two typefaces are named there now. The Open Font Licence asks that the licence travel with the font, and naming them costs nothing.
+- **Copy** on the SMILES line and **Download the drawing** were added. The drawing is already an SVG in the page, so the download is one attribute and no request, and the saved file keeps its own `prefers-color-scheme` rule.
+- **Printing** was added, because the concept is a printed register and a shelf should come off a printer as a sheet.
+
+**Single-letter keyboard shortcuts were refused.** An `r` for Random and a `/` for the search field would suit this app, which is pressed over and over. WCAG 2.1.4 is a Level A criterion: a shortcut made of letter keys alone has to be switchable, remappable, or live only while its control has focus. Adding a preference to turn them off is more surface than the shortcut is worth, and a modifier key version collides with the browser. So there are none.
+
+### A target-size fault that predates this work
+
+Measuring every interactive target at four widths found two links overlapping at 390 px: the two licence links inside the About prose, whose 41 px hit areas met when the paragraph wrapped. The cause was a blanket `padding-block` on every `a`. A link inside a sentence is exempt from the target-size rule (WCAG 2.5.8, inline exception), and padding one is what created the overlap. The padding now applies to standalone links only. Checked again at 320, 390, 768 and 1280 px with every panel open: no target under 44 px, and no two targets overlapping.
+
 ### The links, and the two that were refused
 
 The owner reported that the molecules the app draws are usually not in PubChem. That is right and it is structural: the library holds every string of 20 tokens, so almost every shelf is a molecule nobody has made. One database link was never going to be enough.

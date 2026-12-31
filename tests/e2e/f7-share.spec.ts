@@ -17,6 +17,26 @@ import {
 const readClipboard = (page: Page): Promise<string> =>
   page.evaluate(() => navigator.clipboard.readText());
 
+test("the drawing can be downloaded as a standalone SVG of this shelf", async ({ page }) => {
+  await gotoAddress(page, ADDR.paracetamol);
+  await waitForEngine(page);
+
+  const link = page.getByTestId("download-svg");
+  // The file is named for its shelf, and it is the drawing already on the page, not a new request.
+  await expect(link).toHaveAttribute("download", `chemical-babel-${ADDR.paracetamol}.svg`);
+  const href = await link.getAttribute("href");
+  expect(href).toMatch(/^blob:/);
+  expect(href).toBe(await page.getByTestId("drawing").getAttribute("src"));
+
+  const download = await Promise.all([
+    page.waitForEvent("download"),
+    link.click(),
+  ]).then(([d]) => d);
+  expect(download.suggestedFilename()).toBe(
+    `chemical-babel-${ADDR.paracetamol}.svg`,
+  );
+});
+
 test.describe("FR-14 Copy link", () => {
   test.beforeEach(async ({ context, browserName }) => {
     test.skip(
@@ -39,6 +59,21 @@ test.describe("FR-14 Copy link", () => {
     expect(await readClipboard(page)).toContain(`#a=${ADDR.paracetamol}`);
 
     await expect(button).toHaveText("Copy link", { timeout: 4000 });
+  });
+
+  test("Copy on the SMILES line copies the string the page shows", async ({ page }) => {
+    await gotoAddress(page, ADDR.paracetamol);
+    await waitForEngine(page);
+
+    const button = page.getByTestId("copy-smiles");
+    await expect(button).toHaveText("Copy");
+    await button.click();
+
+    await expect(button).toHaveText("Copied");
+    expect(await readClipboard(page)).toBe(
+      await page.getByTestId("smiles").textContent(),
+    );
+    await expect(button).toHaveText("Copy", { timeout: 4000 });
   });
 
   test("copies the challenge key while c2 is active", async ({ page }) => {
