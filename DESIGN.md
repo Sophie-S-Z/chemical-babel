@@ -97,7 +97,9 @@ The owner reported scrolling on every draw. That was measurable: a fixed 720 px 
   - Under 880 px: one column, the plate first, so a phone shows the result of a draw on its first screen.
   - 880 to 1079 px: the specimen beside the strip, with the register under the strip.
   - 1080 px and over: three columns, and the strip reads as a block of five by four.
-- The controls are a ruled bar that **stays at the top of the window** from 900 px up, so Random, Find and Go are always in reach. Below that they stay in flow: a bar that tall would eat a phone screen.
+- The controls hold the top of the window at every width, so the primary action is never a scroll away.
+  - From 900 px the whole bar sticks: Random, the mode switch, Find and Go on one ruled line.
+  - Below 900 px only the first row sticks, which is Random and the mode switch. The section takes `display: contents` there, so that row becomes a child of the page and can hold the top; sticking the whole section would put two labelled fields on a phone screen and take a fifth of it. The Controls landmark survives this in all three engines, which is checked.
 - The result: the page is **1126 px** tall, and from 1080 px the whole record is on one screen. At 1512 x 860 nothing needs scrolling.
 - The title band folds to one line from 900 px, because its height costs a reader the plate.
 - No cards. A catalogue entry is ruled, not boxed: the accession number heads the entry over a 2 px rule, and hairlines separate the rest. The plate is the only framed object on the page, which makes it the hero.
