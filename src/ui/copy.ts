@@ -14,6 +14,7 @@ export const COPY = {
   shelfError: 'There is no shelf at this address. An address has 20 characters from 0 to 9 and a to z.',
   emptyShelf: 'This shelf is empty. Its string has no atom token. The library has 672,749,994,932,560,009,201 empty shelves.',
   tokensHint: 'Press a token to change it.',
+  limitNote: 'A bar shows how much of its rule-of-five limit a value uses.',
   drawingWaits: 'The drawing and the properties need the chemistry engine.',
   validNote: 'Each atom on this shelf obeys the bond limits of the library. This does not mean that the molecule is stable or that a chemist can make it.',
   engineLoading: 'Loading the chemistry engine (2.4 MB).',

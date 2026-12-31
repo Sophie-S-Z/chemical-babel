@@ -137,11 +137,11 @@ function render(fromRandom = false): void {
   showGoal();
 
   // With the engine Ready, the old drawing stays until the new one comes, so the card does not flash.
-  if (engine !== 'ready') { view.showBody(smiles, null, true); return; }
+  if (engine !== 'ready') { view.showBody(smiles, null, true, atoms); return; }
   const fallback: ShelfResult = { desc: null, solved: false };
   void engineCall({ op: 'shelf', smiles, digits, challenge }, fallback).then((r) => {
     if (id !== renders) return;               // the visitor went to a different shelf
-    view.showBody(smiles, r.desc, false);
+    view.showBody(smiles, r.desc, false, atoms);
     showGoal(r.solved);
   });
 }

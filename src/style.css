@@ -46,6 +46,7 @@
   --tile-bg: 0.952;
   --tile-fg: 0.405;
   --tile-rule: 0.76;
+  --el-l: 0.6;
 
   --serif: "EB Garamond", Iowan Old Style, Palatino, Georgia, serif;
   --mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -78,6 +79,7 @@
     --tile-bg: 0.3;
     --tile-fg: 0.88;
     --tile-rule: 0.5;
+    --el-l: 0.72;
   }
 }
 
@@ -131,11 +133,16 @@ h3 { margin: 0; font-size: 1.0625rem; }
 }
 .hint { font-size: 0.9375rem; color: var(--ink-2); }
 
-#app { max-width: 720px; margin: 0 auto; padding: clamp(32px, 7vw, 76px) 20px 110px; }
-main > * { margin-block: 0 2rem; }
+#app { max-width: 1140px; margin: 0 auto; padding: clamp(24px, 4vw, 44px) 20px 110px; }
+main > * { margin-block: 0 1.75rem; }
 
-header { margin-bottom: 2.5rem; }
+header { margin-bottom: 1.5rem; }
 header p { max-width: 54ch; font-size: 1.125rem; color: var(--ink-2); }
+@media (min-width: 900px) {
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.75rem; margin-bottom: 0; }
+  h1 { font-size: 2.125rem; margin-bottom: 0; }
+  header p { flex: 1; min-width: 300px; max-width: 62ch; font-size: 1rem; }
+}
 /* The hexagon of the mark: a gallery of the library, and a benzene ring. Inline, so it needs no path. */
 .mark {
   display: inline-block;
@@ -189,6 +196,26 @@ input::placeholder { color: var(--ink-2); }
 .controls > .row { margin-bottom: 1.5rem; }
 .fields { display: grid; gap: 1rem 2rem; }
 @media (min-width: 640px) { .fields { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0 1.5rem;
+    padding-block: 14px 12px;
+    margin-bottom: 1.75rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+  }
+  .controls > .row { margin-bottom: 0; padding-bottom: 1px; }
+  .controls .fields { flex: 1; min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1.5rem; }
+  /* The hint and the message stay in flow: taken out of it they struck through the bar's own rule.
+     An empty message paragraph has no line box, so it costs nothing until it says something. */
+  .controls .fields .hint, .controls .message { margin-top: 0.3rem; font-size: 0.75rem; }
+}
 .field label {
   display: block;
   margin-bottom: 0.4rem;
@@ -263,9 +290,10 @@ fieldset:disabled .radio { cursor: default; }
 .goal[data-state="solved"] p { font-weight: 600; }
 .goal[data-state="solved"] p::before { content: "✓ " / ""; }
 
-.card { display: flex; flex-direction: column; gap: 1.75rem; }
+.card { display: flex; flex-direction: column; gap: 1.5rem; }
 .card:focus-visible { outline-offset: 8px; }
-.body { display: contents; }
+.after { display: grid; gap: 0.9rem; }
+.after:empty { display: none; }
 
 /* The accession number heads the entry, set as large as the title it answers to. */
 .shelf-head {
@@ -317,24 +345,23 @@ fieldset:disabled .radio { cursor: default; }
 }
 .tokens .tile { width: 100%; min-height: 50px; }
 /* An atom carries the hue it has in the plate. Carbon and boron are neutral there, so they are here. */
+[data-el] { --h: 265; --c: 1; }
+[data-el="C"], [data-el="B"] { --c: 0; }
+[data-el="N"] { --h: 264; }
+[data-el="O"] { --h: 29; }
+[data-el="S"] { --h: 100; }
+[data-el="P"] { --h: 55; }
+[data-el="F"] { --h: 195; }
+[data-el="Cl"] { --h: 148; }
+[data-el="Br"] { --h: 50; --c: 0.5; }
+[data-el="I"] { --h: 310; }
 .tile[data-kind="atom"] {
-  --h: 265;
-  --c: 1;
   background: oklch(var(--tile-bg) calc(0.055 * var(--c)) var(--h));
   border-color: oklch(var(--tile-rule) calc(0.1 * var(--c)) var(--h));
   color: oklch(var(--tile-fg) calc(0.17 * var(--c)) var(--h));
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.tile[data-el="C"], .tile[data-el="B"] { --c: 0; }
-.tile[data-el="N"] { --h: 264; }
-.tile[data-el="O"] { --h: 29; }
-.tile[data-el="S"] { --h: 100; }
-.tile[data-el="P"] { --h: 55; }
-.tile[data-el="F"] { --h: 195; }
-.tile[data-el="Cl"] { --h: 148; }
-.tile[data-el="Br"] { --h: 50; --c: 0.5; }
-.tile[data-el="I"] { --h: 310; }
 /* Shape carries the kind, so colour is never the only signal. */
 .tile[data-kind="ring"] { border-radius: 999px; }
 .tile .kind {
@@ -349,8 +376,23 @@ fieldset:disabled .radio { cursor: default; }
 .tile:not(:disabled):hover { border-color: var(--ink); }
 
 /* ---------- The plate: the one framed object, and the only colour on the page ---------- */
-.figure { display: grid; gap: 1.5rem; align-items: start; }
-@media (min-width: 680px) { .figure { grid-template-columns: minmax(0, 286px) 1fr; } }
+.entry { display: grid; gap: 1.5rem 2rem; align-items: start; }
+.specimen, .strip-area, .record { min-width: 0; }
+.specimen { display: grid; gap: 1.1rem; align-content: start; }
+.strip-area > .smiles { margin-top: 1.1rem; }
+/* The strip is a line of sorts in a composing stick. It does not need the full width of a wide page. */
+.tokens { max-width: 760px; }
+@media (min-width: 880px) {
+  .entry { grid-template-columns: 320px minmax(0, 1fr); }
+  .record { grid-column: 2; }
+}
+@media (min-width: 1080px) {
+  .entry { grid-template-columns: minmax(280px, 320px) minmax(0, 1fr) minmax(280px, 340px); }
+  .record { grid-column: 3; grid-row: 1; }
+  /* In its own column the strip reads as a block of five by four rather than a cramped line of ten. */
+  .tokens { grid-template-columns: repeat(5, 1fr); }
+  .plate { max-width: none; }
+}
 .plate {
   width: 100%;
   max-width: 320px;
@@ -380,25 +422,40 @@ fieldset:disabled .radio { cursor: default; }
 
 /* The register of properties: label, rule, measurement. */
 table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; table-layout: fixed; }
-th, td { padding: 0.45rem 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--rule); }
+th, td { padding: 0.34rem 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--rule); }
 th { width: 46%; padding-right: 0.75rem; font-weight: 400; color: var(--ink-2); }
 td { font-family: var(--mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 tr:last-child > * { border-bottom: 0; }
 
-/* On a phone the plate comes first, so the result of a draw is on the first screen. */
+/* A Lipinski row draws how much of its limit the value uses. The bar takes the place of the row's own
+   rule, so it costs no height, and the row already states the number and the verdict in words. */
+tr[data-limit] td { position: relative; }
+.bar { position: absolute; inset: auto 0 -1px 0; height: 2px; background: var(--rule); }
+.bar-fill { display: block; height: 100%; background: var(--rule-2); }
+.bar.over .bar-fill { background: var(--oxide); }
+
+/* What this shelf is made of. Counting atoms needs no engine, so it draws before the drawing does. */
+.record .hint { margin-top: 0.6rem; font-size: 0.75rem; }
+
+.composition { display: grid; gap: 0.45rem; }
+.stack { display: flex; height: 9px; overflow: hidden; border: 1px solid var(--rule-2); }
+.stack-part { height: 100%; background: oklch(var(--el-l) calc(0.15 * var(--c)) var(--h)); }
+.stack-part + .stack-part { border-left: 1px solid var(--paper); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.15rem 0.85rem; list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 0.75rem; }
+.legend li { color: oklch(var(--tile-fg) calc(0.17 * var(--c)) var(--h)); }
+.legend-el { font-weight: 600; }
+.legend-n { margin-left: 0.3rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
 @media (max-width: 599px) {
-  #app { padding-top: 24px; }
-  main > * { margin-bottom: 1.5rem; }
-  header { margin-bottom: 1.5rem; }
-  .controls > .row { margin-bottom: 1.1rem; flex-wrap: nowrap; gap: 0.5rem; }
+  #app { padding-top: 20px; }
+  main > * { margin-bottom: 1.25rem; }
+  header { margin-bottom: 1.25rem; }
+  .controls > .row { margin-bottom: 1rem; flex-wrap: nowrap; gap: 0.5rem; }
   .controls .primary { padding-inline: 1rem; }
   .radio { padding: 0 0.6rem; font-size: 0.75rem; }
   .fields { gap: 0.75rem; }
-  .card { gap: 1.25rem; }
-  .figure { display: contents; }
-  .card > *, .body > *, .figure > * { order: 2; }
-  .card > .shelf-head { order: 0; }
-  .card .plate { order: 1; align-self: center; }
+  .card { gap: 1.1rem; }
+  .plate { margin-inline: auto; }
 }
 
 /* ---------- The back matter ---------- */

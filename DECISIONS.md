@@ -133,6 +133,19 @@ Measured after the redesign: axe-core finds 0 violations across the same 14 stat
 
 Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
 
+### The scrolling, and what it actually was
+
+The owner said they had to scroll on every draw to reach the other buttons. Measured at four window sizes, the page was **1616 px tall at 1280, 1440, 1512 and 1920 px wide**: identical, because a 720 px column ignores the width it is given. The plate ended at 999 px and the register at 1163 px, so on a 1920 x 980 desktop neither was on screen.
+
+Two changes, both measured:
+
+- **The entry became a grid** whose columns are the specimen, the strip and the register, rather than blocks stacked above one another. Three columns from 1080 px, two from 880 px, one below that.
+- **The controls became a bar fixed to the top of the window** from 900 px up, so Random, Find and Go stay in reach whatever the page does. Below 900 px they stay in flow, because a sticky bar holding two labelled fields would take a fifth of a phone screen.
+
+The page went from 1616 px to **1126 px**. The plate and the register are on screen from 1280 x 720; at 1512 x 860 the links are too; at 1920 x 980 nothing needs scrolling. This overrides the Start here rule of a single 720 px column, on the owner's report that the column was the problem.
+
+Two faults found and fixed while doing it: the search hint, which I had taken out of flow, was struck through by the bar's own rule; and the plate fell below the phone fold until the title band and the spacing above it were tightened. Removing the old phone reordering took a `display: contents` chain out of the stylesheet, since the grid now gives the plate first place on a phone by source order.
+
 ### The second redesign: a printed chemical register
 
 The owner judged the first redesign generic, and it was. Measured against the common marks of a machine-made page, it had four of them: a drifting violet glow behind the hero, glass panels, a card around every region, and a violet accent. The look came from a palette, not from the product.

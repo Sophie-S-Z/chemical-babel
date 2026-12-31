@@ -62,6 +62,13 @@ Emphasis comes from ink, weight and rules, not from a second hue. The primary ac
 - Most addresses end in skipped tokens, so those are drawn as rests, not notes.
 - A branch or ring tile leads with the token's name and lets the index follow, and the name never breaks mid-word, because the visible text must stay readable as part of the tile's accessible name.
 
+## The two figures
+
+Both read numbers the page already shows, so neither adds a claim. A figure that invented a value would break PRD section 9, which allows computed properties and no prediction.
+
+- **Rule-of-five bars.** Four rows of the register carry a bar of how much of its Lipinski limit the value uses, with the limits of `druglike.ts` exactly: weight 500, cLogP 5, donors 5, acceptors 10. The bar takes the place of the row's own rule, so it costs no height. Over the limit the fill takes the red ink. The row states the number, the Rule of five row states the verdict, and a caption says what the bars are, so a reader who cannot see them loses nothing.
+- **Composition.** A stacked bar of the atoms, in the hues of the plate, with the counts listed under it. Counting atoms needs no engine, so this figure draws before the drawing does. The list is the data and the bar is marked `aria-hidden`, so a screen reader reads "C 8, N 1, O 2" once.
+
 ## The drawing
 
 RDKit fits a molecule to its canvas, so a three-atom ring came out as large as a thirteen-atom one. `src/chem.ts` fixes the bond length at 48, so a small molecule looks small and two shelves can be compared. A molecule too big for the canvas still shrinks to fit.
@@ -70,7 +77,15 @@ RDKit also paints a black skeleton on one white rectangle, which fights a dark p
 
 ## Layout
 
-- One 720 px column.
+The owner reported scrolling on every draw. That was measurable: a fixed 720 px column made the page **1616 px tall at every window width**, so a wider window bought nothing and the plate, the register and the links sat below the fold on a 1920 x 980 desktop. The column is gone.
+
+- The entry is one grid. The specimen, the strip and the register are **columns of it**, not blocks stacked above it.
+  - Under 880 px: one column, the plate first, so a phone shows the result of a draw on its first screen.
+  - 880 to 1079 px: the specimen beside the strip, with the register under the strip.
+  - 1080 px and over: three columns, and the strip reads as a block of five by four.
+- The controls are a ruled bar that **stays at the top of the window** from 900 px up, so Random, Find and Go are always in reach. Below that they stay in flow: a bar that tall would eat a phone screen.
+- The result: the page is **1126 px** tall, and from 1080 px the whole record is on one screen. At 1512 x 860 nothing needs scrolling.
+- The title band folds to one line from 900 px, because its height costs a reader the plate.
 - No cards. A catalogue entry is ruled, not boxed: the accession number heads the entry over a 2 px rule, and hairlines separate the rest. The plate is the only framed object on the page, which makes it the hero.
 - The plate and the property register sit side by side from 680 px; below that they stack.
 - Under 600 px the plate comes first in the entry, so the result of a draw is on the first screen of a phone, and the matter above it stays tight enough to keep it there.

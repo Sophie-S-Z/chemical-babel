@@ -1,6 +1,8 @@
 // shelf.ts: the shelf card, the empty shelf, the shelf error, and the engine status line.
 import type { Desc } from '../chem';
+import type { Atom } from '../selfies';
 import { ruleOfFiveText } from '../state';
+import { composition, limitBar, LIMITS } from './charts';
 import { COPY } from './copy';
 import { h, wrapNumbers } from './dom';
 
@@ -12,7 +14,7 @@ export interface Shelf {
   errorRandom: HTMLButtonElement;
   copyLink: HTMLButtonElement;
   showText(address: string, smiles: string, heavyAtoms: number): void;
-  showBody(smiles: string, desc: Desc | null, waiting: boolean): void;
+  showBody(smiles: string, desc: Desc | null, waiting: boolean, atoms: Atom[]): void;
   showError(): void;
 }
 
@@ -43,19 +45,24 @@ export function createShelf(strip: HTMLOListElement): Shelf {
   const smilesCode = h('code', { 'data-testid': 'smiles' });
   const smilesLine = h('p', { class: 'smiles' }, h('span', { class: 'label' }, 'SMILES'), smilesCode);
   const summary = h('p', { class: 'visually-hidden', 'aria-live': 'polite', 'data-testid': 'shelf-summary' });
-  const body = h('div', { class: 'body' });
   const drawing = h('img', { width: '320', height: '240', 'data-testid': 'drawing', alt: '' });
   const plate = h('div', { class: 'plate' }, drawing);
   let blobUrl = '';
 
+  // The columns of the entry. The strip and the SMILES hold whatever the engine does, so they live in
+  // the card itself; showBody fills the specimen, the register and the matter after them.
+  const specimen = h('div', { class: 'specimen' });
+  const record = h('div', { class: 'record' });
+  const after = h('div', { class: 'after' });
+  const stripArea = h('div', { class: 'strip-area' },
+    h('p', { class: 'strip-head' }, h('span', { class: 'label', id: 'tokens-label' }, 'Tokens'), h('span', { class: 'hint' }, COPY.tokensHint)),
+    strip, smilesLine);
+
   // tabindex -1: after a Find or Go, focus moves to the card, so the result is in view.
   const card = h('section', { class: 'card', 'aria-label': 'Shelf', tabindex: '-1' },
     h('div', { class: 'shelf-head' }, h('p', {}, h('span', { class: 'label' }, 'Address'), address), copyLink),
-    h('div', {},
-      h('p', { class: 'strip-head' }, h('span', { class: 'label', id: 'tokens-label' }, 'Tokens'), h('span', { class: 'hint' }, COPY.tokensHint)),
-      strip),
-    smilesLine,
-    body);
+    h('div', { class: 'entry' }, specimen, stripArea, record),
+    after);
 
   // Not primary: the Random button of the controls stays the one primary action.
   const errorRandom = h('button', { type: 'button' }, COPY.label.random);
@@ -66,6 +73,9 @@ export function createShelf(strip: HTMLOListElement): Shelf {
   const fill = (next: HTMLElement) => { if (slot.firstChild !== next) slot.replaceChildren(next); };
 
   const props = (d: Desc) => {
+    const values: Record<string, number> = {
+      'Molecular weight': d.weight, cLogP: d.clogp, 'H-bond donors': d.donors, 'H-bond acceptors': d.acceptors,
+    };
     const rows: [string, string][] = [
       ['Canonical SMILES', d.canonical],
       ['Molecular weight', d.weight.toFixed(1) + ' g/mol'],
@@ -79,7 +89,12 @@ export function createShelf(strip: HTMLOListElement): Shelf {
       ['Rule of five', ruleOfFiveText(d.failed)],
     ];
     return h('table', { 'data-testid': 'props' },
-      h('tbody', {}, ...rows.map(([k, v]) => h('tr', {}, h('th', { scope: 'row' }, k), h('td', {}, v)))));
+      h('tbody', {}, ...rows.map(([k, v]) => {
+        const limit = LIMITS[k];
+        const cell = h('td', {}, v);
+        if (limit !== undefined) cell.append(limitBar(values[k], limit));
+        return h('tr', limit === undefined ? {} : { 'data-limit': '' }, h('th', { scope: 'row' }, k), cell);
+      })));
   };
 
   return {
@@ -93,18 +108,22 @@ export function createShelf(strip: HTMLOListElement): Shelf {
     },
     // desc is null while the engine is not Ready, after a failed call, and for the empty shelf.
     // waiting is true only while the engine is not Ready, so the plate never contradicts the status line.
-    showBody(smiles, desc, waiting) {
+    showBody(smiles, desc, waiting, atoms) {
       if (blobUrl) URL.revokeObjectURL(blobUrl);
       blobUrl = '';
+      record.replaceChildren();
       if (smiles === '') {
-        body.replaceChildren(h('p', { 'data-testid': 'empty-shelf' }, ...wrapNumbers(COPY.emptyShelf)));
+        specimen.replaceChildren();
+        after.replaceChildren(h('p', { 'data-testid': 'empty-shelf' }, ...wrapNumbers(COPY.emptyShelf)));
         return;
       }
       const note = h('p', { class: 'hint', 'data-testid': 'valid-note' }, COPY.validNote);
       if (desc === null) {
-        // The plate keeps the place of the drawing, so the card does not jump when the engine is ready.
+        // The plate keeps the place of the drawing, so the entry does not jump when the engine is ready.
         // With the engine Ready and no description, FR-17 asks for the tokens and the SMILES alone.
-        body.replaceChildren(...(waiting ? [h('div', { class: 'figure' }, h('p', { class: 'plate waiting' }, COPY.drawingWaits))] : []), note);
+        specimen.replaceChildren(
+          ...(waiting ? [h('p', { class: 'plate waiting' }, COPY.drawingWaits)] : []), composition(atoms));
+        after.replaceChildren(note);
         return;
       }
       blobUrl = URL.createObjectURL(new Blob([themed(desc.svg)], { type: 'image/svg+xml' }));
@@ -114,7 +133,9 @@ export function createShelf(strip: HTMLOListElement): Shelf {
         href: 'https://pubchem.ncbi.nlm.nih.gov/#query=' + desc.inchikey,
         rel: 'noopener noreferrer', target: '_blank', 'data-testid': 'pubchem-link',
       }, 'Look for this molecule in PubChem');
-      body.replaceChildren(h('div', { class: 'figure' }, plate, props(desc)), h('p', {}, link), note);
+      specimen.replaceChildren(plate, composition(atoms));
+      record.replaceChildren(props(desc), h('p', { class: 'hint' }, COPY.limitNote));
+      after.replaceChildren(h('p', {}, link), note);
     },
     showError() {
       fill(error);
