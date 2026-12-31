@@ -68,20 +68,17 @@ export function createGoalBar(onClose: () => void, onRetry: () => void) {
   const bar = h('section', { class: 'goal', 'data-testid': 'goal-bar', 'aria-labelledby': 'goal-title', tabindex: '-1' },
     title, text, h('div', { class: 'row' }, retry, close));
   const root = h('div', { class: 'goal-slot' });
-  // The bar is sticky. Its height becomes the scroll padding of the page, so it never covers a focused element.
-  new ResizeObserver(() => {
-    document.documentElement.style.scrollPaddingTop = bar.offsetHeight ? bar.offsetHeight + 16 + 'px' : '';
-  }).observe(bar);
   return {
     root,
     focus: () => bar.focus(),
     show(view: GoalView | null) {
       if (view === null) { bar.remove(); return; }
+      // Join the page first. A live region announces nothing if its text is set before it is in the tree.
+      if (!bar.isConnected) root.append(bar);
       title.textContent = 'Challenge: ' + view.name;
-      text.textContent = view.text;
       bar.dataset.state = view.state;
       retry.hidden = view.state !== 'failed';
-      if (!bar.isConnected) root.append(bar);
+      text.textContent = view.text;
     },
   };
 }

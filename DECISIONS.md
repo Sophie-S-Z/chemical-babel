@@ -6,7 +6,8 @@ Each entry gives the decision or check and its result. Dates are 2026-12-30 unle
 
 - The scaffold is written by hand. The result is the same as `npm create vite@latest -- --template vanilla-ts` without the template demo files, which the app would delete.
 - Tool versions, all pinned exactly: `typescript` 7.0.2, `vite` 8.3.8, `vitest` 5.1.1, `@playwright/test` 1.63.0, `wrangler` 4.177.0, `tsx`, and `@rdkit/rdkit` 2026.9.2.
-- `wrangler` is 4.177.0, not the 4.166.0 that the PRD checked. 4.166.0 pulls in a `ws` version with a denial-of-service advisory (GHSA-37g9-w4hg-h9qr) through `miniflare`. 4.177.0 is the fix that npm names, is the same major version, and is a development dependency only, used for the optional Cloudflare deploy. `npm audit` then reports no vulnerability. Nothing that an address depends on changed.
+- `wrangler` is 4.177.0, not the 4.166.0 that the PRD checked. 4.166.0 pulls in a `ws` version with a denial-of-service advisory (GHSA-37g9-w4hg-h9qr) through `miniflare`. 4.177.0 is the fix that npm names, is the same major version, and is a development dependency only, used for the optional Cloudflare deploy. `npm audit` then reported no vulnerability. Nothing that an address depends on changed.
+- `ws` is pinned to 8.23.4 by an `overrides` entry. Four denial-of-service advisories landed against the 8.23.1 that `miniflare` pins, and 4.177.0 is still the newest `wrangler` there is, so no version of it clears them. npm names 8.23.4 as the fix, it is a patch of the same minor, and nothing else in the tree uses `ws`. Removing `wrangler` would also have worked, but the shared spec names Cloudflare Pages as the host, so the capability stays. Checked after: `wrangler --version` still answers 4.177.0, `npm ci` from the lockfile installs 91 packages, and `npm audit` finds nothing.
 - `npm install vitest@5.1.1` fails on npm 10.9.9 with "Cannot read properties of null (reading 'edgesOut')", a bug in the peer-set resolver of npm. `npm install -D --save-exact --legacy-peer-deps vitest@5.1.1` installs the same version and works. Every other package installs normally.
 - `@playwright/test` is pinned to 1.63.0, which matches the Chromium build installed on the build machine. A different version needs `npx playwright install chromium`.
 - `dist/rdkit/2026.9.2/RDKit_minimal.wasm` has 7,394,153 bytes, as the PRD states.
@@ -68,7 +69,7 @@ The 77 Playwright tests run in Chromium, as Start here section 2 requires. The o
 - Below 600 px the drawing comes first in the card. A review found that on a 390 px phone the result of Random was below the fold, so pressing Random gave almost no visible feedback.
 - The picker shows each group label beside its tiles, so all 32 tiles fit a phone screen. Before that it opened scrolled past Carbon, because focus starts on the current token, which is `[nop]` on an empty shelf.
 - The indeterminate `<progress>` element animates in Chromium even under `prefers-reduced-motion: reduce`. PRD section 9 says the app has no animation, so the bar is a static track.
-- The goal bar is sticky, and a `ResizeObserver` sets `scroll-padding-top` from its measured height, so it never covers a focused element. A fixed value was too small for the tallest goal text at 320 px.
+- A `ResizeObserver` sets `scroll-padding-top` from the measured height of whatever is stuck to the top of the window, so it never covers an element that takes focus. A fixed value was too small for the tallest goal text at 320 px.
 - After a successful Find or Go, focus moves to the shelf card. Searching for the molecule already on screen otherwise looked like nothing had happened.
 - An empty Find focuses the field and sends nothing, except that with the engine Failed or Stopped FR-10 still shows its message.
 - An invalid address from the URL appears in the address field, so the visitor can correct it. A later render of the same fragment keeps what they have typed.
@@ -133,6 +134,20 @@ Measured after the redesign: axe-core finds 0 violations across the same 14 stat
 
 Mobbin was not used: its MCP server requires a paid plan, and the owner asked for a free build.
 
+### What an independent audit of the two refactors found
+
+A separate pass over the working tree, after the redesign and the layout restructure, reported five defects. Four were real and are fixed. Each was reproduced here before the fix and checked after it.
+
+- **A focused shelf landed under the sticky bar.** Press Go while scrolled down, and the browser scrolls the card to the top of the window, where the control bar covers the address and Copy link. The mechanism meant to prevent this measured the **goal bar**, which the restructure had stopped making sticky; the element that is actually sticky is the control bar. With no challenge running the padding was `auto`, so there was none at all, which is why it was easy to miss. The observer now measures whichever element's computed position says `sticky`, which differs by breakpoint. Measured after: the shelf head lands at 139 px against a bar ending at 123 px on a laptop, and at 83 px against 67 px on a phone. A test pins it.
+- **The panel claimed a challenge was running when no goal bar existed.** On a valid `c` with an invalid `a` the app shows the error and no bar, so there is no Close button. My new "Running." marker then told the visitor they were in a challenge with no way out. My first fix put the bar back, and the test suite caught that: PRD section 8 says in as many words that this case shows `shelf-error` **and no goal bar**. The spec was right and the fix was wrong. The panel now marks a challenge exactly when the bar is on the page.
+- **Two live regions could not announce.** `.status:empty` was `display: none`, so the engine status line left the accessibility tree whenever it was empty, and the one message a screen-reader user most needs, that the engine stopped, arrived in a region that was not there a moment earlier. It now keeps its place with no height. The goal bar had the same shape of fault: its text was set before the bar joined the page. It joins first now.
+- **A failure stopped looking like one.** The redesign dropped the error card's border along with every other card border, and this file still claimed the distinction was there. The error now takes a heavy rule in red ink and full-strength text, and the engine's failed line is full strength again.
+- **A worker that dies with no call in flight.** `fail()` terminated the worker and left `pending` holding it, so the next call would post to a dead worker and never settle, leaving the previous molecule's drawing under the new address. A `dead` flag now answers such a call at once with its fallback and `stopped: true`. This one is a code fix and a reasoned one: I could not kill an idle worker from the page to reproduce it, and I am not claiming otherwise.
+
+Two reported items were checked and **not** changed. The audit put `--paper` at `#f5f5f9`; painting it to a canvas gives `#f2f4f7`, and averaging a bare patch of the live page gives `#f0f2f5` with the grain over it. The `theme-color` meta now carries the painted values, measured rather than guessed. Four documentation lines that had gone stale are corrected above.
+
+The same pass enumerated every selector in the stylesheet against the live DOM in six states and found **no orphan CSS**, which an independent check here agreed with.
+
 ### The panels, and two things that were added and one that was refused
 
 The owner asked for the Challenges and About panels to be brought up to the rest of the page, and for anything else worth doing.
@@ -169,7 +184,7 @@ The owner said they had to scroll on every draw to reach the other buttons. Meas
 Two changes, both measured:
 
 - **The entry became a grid** whose columns are the specimen, the strip and the register, rather than blocks stacked above one another. Three columns from 1080 px, two from 880 px, one below that.
-- **The controls became a bar fixed to the top of the window** from 900 px up, so Random, Find and Go stay in reach whatever the page does. Below 900 px they stay in flow, because a sticky bar holding two labelled fields would take a fifth of a phone screen.
+- **The controls became a bar fixed to the top of the window** from 900 px up, so Random, Find and Go stay in reach whatever the page does. Below 900 px only its first row sticks, because a bar holding two labelled fields would take a fifth of a phone screen.
 
 The page went from 1616 px to **1126 px**. The plate and the register are on screen from 1280 x 720; at 1512 x 860 the links are too; at 1920 x 980 nothing needs scrolling. This overrides the Start here rule of a single 720 px column, on the owner's report that the column was the problem.
 
@@ -204,7 +219,7 @@ A designer reviewed the redesign with fresh eyes, from screenshots at three widt
 - The element hues were too faint to connect a tile to its atom in the drawing, and carbon's faint tint read as disabled. The chroma is up and carbon is honestly neutral.
 - A skipped token was the loudest thing in the strip: most addresses end in them, and fifteen dashed boxes outweighed the five tokens that make the molecule. Its dash is now a hairline.
 - Two property labels wrapped, which left bumps in an otherwise even table. The label column is 46 % and every row is one line.
-- The strip is the hero, so its tiles are taller. Its label outranked its own hint by size; both are 0.8125 rem now and the label is the bolder one.
+- The strip is the hero, so its tiles are taller. Its label outranked its own hint by size, and both were set to 0.8125 rem with the label the bolder one. The printed-register redesign replaced that rule: a field label is now small mono and its hint is body size, which is the system the whole page uses, so the sizes no longer match this note.
 - The hairline was 1.4:1 against the page in light mode, so the card edge and the table rules were invisible. It is darker.
 - A failure read like help text. The error card takes the error colour on its whole border, and the engine's failed line is full-strength text. No side stripe: a coloured edge on one side is a pattern worth avoiding.
 - Branch and ring tiles were cramped and read index-first. They have room, and the token's name leads.

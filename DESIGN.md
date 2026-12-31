@@ -103,7 +103,7 @@ The owner reported scrolling on every draw. That was measurable: a fixed 720 px 
 - The result: the page is **1126 px** tall, and from 1080 px the whole record is on one screen. At 1512 x 860 nothing needs scrolling.
 - The title band folds to one line from 900 px, because its height costs a reader the plate.
 - No cards. A catalogue entry is ruled, not boxed: the accession number heads the entry over a 2 px rule, and hairlines separate the rest. The plate is the only framed object on the page, which makes it the hero.
-- The plate and the property register sit side by side from 680 px; below that they stack.
+- The plate and the register sit side by side from 880 px, and the strip joins them as a third column from 1080 px.
 - Under 600 px the plate comes first in the entry, so the result of a draw is on the first screen of a phone, and the matter above it stays tight enough to keep it there.
 - 10 tiles to a row from 600 px, 5 below.
 - The picker is a drawer pulled over the page: all 32 sorts fit one phone screen.

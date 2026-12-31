@@ -13,10 +13,11 @@ export function loadRDKit(): Promise<Engine> {
   pending = new Promise<Engine>((resolve, reject) => {
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     const waiting = new Map<number, (reply: Reply | null) => void>();   // null: the worker crashed
-    let next = 0, ready = false;
+    let next = 0, ready = false, dead = false;
 
     const fail = () => {
       worker.terminate();
+      dead = true;
       if (!ready) { pending = null; reject(new Error('RDKit worker did not start')); return; }
       for (const done of waiting.values()) done(null);
       waiting.clear();
@@ -31,6 +32,9 @@ export function loadRDKit(): Promise<Engine> {
 
     const engine: Engine = {
       call: <T>(request: Request, fallback: T) => new Promise<{ value: T; stopped: boolean }>((done) => {
+        // A worker that died with no call in flight would otherwise take this message and never
+        // answer, and the page would keep the old drawing and properties under the new address.
+        if (dead) { done({ value: fallback, stopped: true }); return; }
         const id = next++;
         waiting.set(id, (r) => done(r === null ? { value: fallback, stopped: true } : { value: r.value as T, stopped: r.stopped }));
         worker.postMessage({ ...request, id });

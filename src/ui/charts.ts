@@ -43,6 +43,9 @@ export function composition(atoms: Atom[]): HTMLElement {
     ...list.map(([el, n]) => h('li', { 'data-el': el },
       h('span', { class: 'legend-el' }, el), h('span', { class: 'legend-n' }, String(n)))));
 
+  // The list is the data, so it takes the name of the figure. Only one composition is in the page at a
+  // time, because showBody replaces the whole specimen, so a fixed id cannot collide.
+  legend.setAttribute('aria-labelledby', 'atoms-label');
   return h('div', { class: 'composition', 'data-testid': 'composition' },
-    h('span', { class: 'label' }, 'Atoms'), bar, legend);
+    h('span', { class: 'label', id: 'atoms-label' }, 'Atoms'), bar, legend);
 }

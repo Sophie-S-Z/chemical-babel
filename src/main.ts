@@ -148,8 +148,9 @@ function render(fromRandom = false): void {
 
 // The goal bar. solved is the result of the goal test of c2 to c6 for the current shelf.
 function showGoal(solved = false): void {
-  // The panel marks the running challenge, so opening it says where the visitor already is.
-  panel.showActive(c1 ? 'c1' : challenge);
+  // The panel marks a challenge as running exactly when the goal bar is on the page. Marking one that
+  // has no bar would tell a visitor they are in a challenge they have no way to close.
+  panel.showActive(c1 ? 'c1' : challenge && shelf ? challenge : undefined);
   if (c1) {
     const text = c1.state === 'open' ? COPY.c1Open(c1.n) : c1.state === 'solved' ? COPY.c1Solved(c1.n) : COPY.goalFailed;
     goal.show({ name: byId('c1').name, text, state: c1.state });
@@ -262,6 +263,18 @@ controls.mode.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value as Mode;
   saveMode(mode);
 });
+// Whatever is stuck to the top of the window must not cover an element that takes focus. Which element
+// is sticky changes at 900 px, so measure the one whose computed position actually says so.
+const sticky = [controls.root, controls.root.firstElementChild as HTMLElement];
+function setScrollPadding(): void {
+  let top = 0;
+  for (const el of sticky) if (getComputedStyle(el).position === 'sticky') top = Math.max(top, el.offsetHeight);
+  document.documentElement.style.scrollPaddingTop = top ? top + 16 + 'px' : '';
+}
+for (const el of sticky) new ResizeObserver(setScrollPadding).observe(el);
+addEventListener('resize', setScrollPadding);
+setScrollPadding();
+
 // Back and Forward fire popstate and hashchange. Render one time for each new fragment.
 const onNavigation = () => { if (location.hash !== renderedHash) render(); };
 addEventListener('hashchange', onNavigation);

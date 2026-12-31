@@ -183,6 +183,20 @@ test.describe("FR-13 challenges c2 to c6", () => {
   });
 });
 
+test.describe("FR-13 a challenge on an address that is not a shelf", () => {
+  test("shows no goal bar, and the panel does not call the challenge running", async ({
+    page,
+  }) => {
+    await page.goto("/#a=zzz&c=c2");
+    await expect(page.getByTestId("shelf-error")).toBeVisible();
+    await expect(goalBar(page)).toHaveCount(0);
+
+    // With no bar there is no Close, so the panel must not claim the challenge is under way.
+    await openChallenges(page);
+    await expect(challengeRow(page, CHALLENGE_NAME.c2)).not.toContainText("Running.");
+  });
+});
+
 test.describe("FR-13 challenge c1", () => {
   test("Start keeps the shelf and the URL, and counts the draws", async ({ page }) => {
     await gotoAddress(page, ADDR.paracetamol);

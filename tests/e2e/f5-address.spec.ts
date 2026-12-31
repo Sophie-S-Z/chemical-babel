@@ -77,6 +77,29 @@ test.describe("FR-12 a valid address", () => {
   });
 });
 
+test("Go scrolls the shelf clear of the control bar, which is sticky", async ({
+  page,
+}) => {
+  await gotoAddress(page, ADDR.paracetamol);
+  await waitForEngine(page);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+
+  await page.getByTestId("address-input").fill(ADDR.aspirin);
+  await page.getByTestId("go-button").click();
+  await expect(page.getByTestId("address")).toHaveText(ADDR.aspirin);
+
+  // Focus moves to the card, so the browser scrolls it into view. The scroll padding has to clear
+  // whatever is stuck to the top, or the address and Copy link land behind it.
+  const clear = await page.evaluate(() => {
+    const head = document.querySelector(".shelf-head")!.getBoundingClientRect();
+    const bar = (innerWidth >= 900
+      ? document.querySelector(".controls")
+      : document.querySelector(".controls > .row"))!.getBoundingClientRect();
+    return head.top >= bar.bottom;
+  });
+  expect(clear).toBe(true);
+});
+
 test.describe("FR-12 an invalid address", () => {
   test("shows the address error and keeps the current shelf", async ({ page }) => {
     await gotoAddress(page, ADDR.paracetamol);

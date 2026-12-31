@@ -123,6 +123,7 @@ export function createShelf(strip: HTMLOListElement): Shelf {
       ['Rule of five', ruleOfFiveText(d.failed)],
     ];
     return h('table', { 'data-testid': 'props' },
+      h('caption', { class: 'visually-hidden' }, 'Computed properties of this molecule'),
       h('tbody', {}, ...rows.map(([k, v]) => {
         const limit = LIMITS[k];
         const cell = h('td', {}, v);
@@ -168,7 +169,8 @@ export function createShelf(strip: HTMLOListElement): Shelf {
       const links = h('div', { class: 'links' },
         h('span', { class: 'label' }, 'Look this molecule up'),
         h('p', { class: 'link-row' }, ...DESTINATIONS.map((t) =>
-          h('a', { href: t.href(desc), rel: 'noopener noreferrer', target: '_blank', 'data-testid': t.testid }, t.name))),
+          h('a', { href: t.href(desc), rel: 'noopener noreferrer', target: '_blank', 'data-testid': t.testid },
+            t.name, h('span', { class: 'visually-hidden' }, ' (opens in a new tab)')))),
         h('p', { class: 'hint' }, COPY.linksNote));
       download.href = blobUrl;
       download.setAttribute('download', `chemical-babel-${current}.svg`);
